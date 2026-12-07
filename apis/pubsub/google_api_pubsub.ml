@@ -1,4 +1,4 @@
-(* Generated from the Discovery document of pubsub v1 (revision 20261110). Do not edit. *)
+(* Generated from the Discovery document of pubsub v1 (revision 20261125). Do not edit. *)
 
 [@@@alert "-internal"]
 
