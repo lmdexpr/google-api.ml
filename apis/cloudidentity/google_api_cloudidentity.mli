@@ -1,6 +1,6 @@
-(* Generated from the Discovery document of cloudidentity v1 (revision 20261118). Do not edit. *)
+(* Generated from the Discovery document of cloudidentity v1 (revision 20261201). Do not edit. *)
 
-(** Cloud Identity API (cloudidentity v1, revision 20261118).
+(** Cloud Identity API (cloudidentity v1, revision 20261201).
 
     API for provisioning and managing identity resources.
 

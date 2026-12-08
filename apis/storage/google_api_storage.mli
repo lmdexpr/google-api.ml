@@ -1,6 +1,6 @@
-(* Generated from the Discovery document of storage v1 (revision 20261114). Do not edit. *)
+(* Generated from the Discovery document of storage v1 (revision 20261117). Do not edit. *)
 
-(** Cloud Storage JSON API (storage v1, revision 20261114).
+(** Cloud Storage JSON API (storage v1, revision 20261117).
 
     Stores and retrieves potentially large, immutable data objects.
 
@@ -18,7 +18,7 @@ and anywhere_cache = {
   anywhere_cache_id : string option;  (** The ID of the Anywhere cache instance. *)
   bucket : string option;  (** The name of the bucket containing this cache instance. *)
   create_time : string option;  (** The creation time of the cache instance in RFC 3339 format. *)
-  id : string option;  (** The ID of the resource, including the project number, bucket name and anywhere cache ID. *)
+  id : string option;  (** The ID of the resource, including the bucket name and Anywhere Cache ID, in the format \{bucket\}/\{anywhereCacheId\}. For example, example-bucket/us-east1-b. *)
   ingest_on_write : bool option;  (** Specifies whether objects are ingested into the cache upon write. *)
   kind : string option;  (** The kind of item this is. For Anywhere Cache, this is always storage#anywhereCache. *)
   pending_update : bool option;  (** True if the cache instance has an active Update long-running operation. *)
@@ -623,7 +623,7 @@ and rapid_cache = {
   bucket : string option;  (** The name of the bucket containing this cache instance. *)
   cache_type : string option;  (** The type of Rapid Cache this represents. Valid values include: 'rapid-cache' and 'rapid-cache-ultra'. *)
   create_time : string option;  (** The creation time of the cache instance in RFC 3339 format. *)
-  id : string option;  (** The ID of the resource, including the project number, bucket name and rapid cache ID. *)
+  id : string option;  (** The ID of the resource, including the bucket name and Rapid Cache ID, in the format \{bucket\}/\{rapidCacheId\}. For example, example-bucket/us-east1-b. *)
   ingest_on_write : bool option;  (** Specifies whether objects are ingested into the cache upon write. *)
   kind : string option;  (** The kind of item this is. For Rapid Cache, this is always storage#rapidCache. *)
   pending_update : bool option;  (** True if the cache instance has an active Update long-running operation. *)

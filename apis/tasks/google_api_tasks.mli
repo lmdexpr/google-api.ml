@@ -1,6 +1,6 @@
-(* Generated from the Discovery document of tasks v1 (revision 20261117). Do not edit. *)
+(* Generated from the Discovery document of tasks v1 (revision 20261201). Do not edit. *)
 
-(** Google Tasks API (tasks v1, revision 20261117).
+(** Google Tasks API (tasks v1, revision 20261201).
 
     The Google Tasks API lets you manage your tasks and task lists.
 
@@ -17,7 +17,7 @@ type assignment_info = {
 (** Information about the Drive resource where a task was assigned from (the document, sheet, etc.). *)
 and drive_resource_info = {
   drive_file_id : string option;  (** Output only. Identifier of the file in the Drive API. *)
-  resource_key : string option;  (** Output only. Resource key required to access files shared via a shared link. Not required for all files. See also developers.google.com/drive/api/guides/resource-keys. *)
+  resource_key : string option;  (** Output only. Resource key required to access files shared via a shared link. Not required for all files. See also https://developers.google.com/drive/api/guides/resource-keys. *)
 }
 
 (** Information about the Chat Space where a task was assigned from. *)
@@ -31,6 +31,7 @@ and task_links_item = {
   type_ : string option;  (** Type of the link, e.g. 'email', 'generic', 'chat_message', 'keep_note'. *)
 }
 
+(** A task in a task list. *)
 and task = {
   assignment_info : assignment_info option;  (** Output only. Context information for assigned tasks. A task can be assigned to a user, currently possible from surfaces like Docs and Chat Spaces. This field is populated for tasks assigned to the current user and identifies where the task was assigned from. This field is read-only. *)
   completed : string option;  (** Completion date of the task (as a RFC 3339 timestamp). This field is omitted if the task has not been completed. *)
@@ -51,6 +52,7 @@ and task = {
   web_view_link : string option;  (** Output only. An absolute link to the task in the Google Tasks Web UI. *)
 }
 
+(** A list of tasks. *)
 and task_list = {
   etag : string option;  (** ETag of the resource. *)
   id : string option;  (** Task list identifier. In requests, the authenticated user's default task list can also be referred to as '\@default'. *)
@@ -60,6 +62,7 @@ and task_list = {
   updated : string option;  (** Output only. Last modification time of the task list (as a RFC 3339 timestamp). *)
 }
 
+(** A page of task lists. *)
 and task_lists = {
   etag : string option;  (** ETag of the resource. *)
   items : task_list list option;  (** Collection of task lists. *)
@@ -67,6 +70,7 @@ and task_lists = {
   next_page_token : string option;  (** Token that can be used to request the next page of this result. *)
 }
 
+(** A page of tasks. *)
 and tasks = {
   etag : string option;  (** ETag of the resource. *)
   items : task list option;  (** Collection of tasks. *)

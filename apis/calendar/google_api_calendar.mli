@@ -1,6 +1,6 @@
-(* Generated from the Discovery document of calendar v3 (revision 20261118). Do not edit. *)
+(* Generated from the Discovery document of calendar v3 (revision 20261202). Do not edit. *)
 
-(** Calendar API (calendar v3, revision 20261118).
+(** Calendar API (calendar v3, revision 20261202).
 
     Manipulates events and other calendar data.
 

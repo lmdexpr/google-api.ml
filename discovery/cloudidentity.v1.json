@@ -2423,7 +2423,7 @@
       }
     }
   },
-  "revision": "20261118",
+  "revision": "20261201",
   "rootUrl": "https://cloudidentity.googleapis.com/",
   "schemas": {
     "AddIdpCredentialOperationMetadata": {

@@ -1,6 +1,6 @@
-(* Generated from the Discovery document of run v2 (revision 20261108). Do not edit. *)
+(* Generated from the Discovery document of run v2 (revision 20261201). Do not edit. *)
 
-(** Cloud Run Admin API (run v2, revision 20261108).
+(** Cloud Run Admin API (run v2, revision 20261201).
 
     Deploy and manage user provided container images that scale automatically based on incoming requests. The Cloud Run Admin API v1 follows the Knative Serving API specification, while v2 is aligned with Google Cloud AIP-based API standards, as described in https://google.aip.dev/.
 
@@ -37,7 +37,7 @@ and google_cloud_run_v2_build_configuration = {
   buildpacks_build : google_cloud_run_v2_build_configuration_buildpacks_build option;  (** Optional. Builds the source using Buildpacks. *)
   docker_build : google_cloud_run_v2_build_configuration_docker_build option;  (** Optional. Builds the source using Docker. *)
   environment_variables : google_cloud_run_v2_env_var list option;  (** Optional. Environment variables for the build. *)
-  image_repository_uri : string option;  (** Required. Artifact Registry URI to store the built image. *)
+  image_repository_uri : string option;  (** Optional. Stores the built image in the given Artifact Registry repository. When not specified, Cloud Run will generate an Artifact Registry repository. The user is responsible for managing the repository, cleaning up images, and setting deletion policy. *)
   service_account : string option;  (** Optional. The service account to use for the build. Its resource name in the format `projects/\{project\}/serviceAccounts/\{email\}`. *)
   tags : string list option;  (** Optional. Tags to add to the build. *)
   worker_configuration : google_cloud_run_v2_worker_configuration option;  (** Optional. Configuration for the worker. *)
