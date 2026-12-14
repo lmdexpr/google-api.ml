@@ -1,6 +1,6 @@
-(* Generated from the Discovery document of cloudkms v1 (revision 20261203). Do not edit. *)
+(* Generated from the Discovery document of cloudkms v1 (revision 20261207). Do not edit. *)
 
-(** Cloud Key Management Service (KMS) API (cloudkms v1, revision 20261203).
+(** Cloud Key Management Service (KMS) API (cloudkms v1, revision 20261207).
 
     Manages keys and performs cryptographic operations in a central cloud service, for direct use by other cloud resources and applications.
 
@@ -2081,7 +2081,7 @@ module Projects : sig
         ?page_token:string ->
         unit ->
         list_key_handles_response Google_api.Call.t
-      (** Lists KeyHandles.
+      (** Lists KeyHandles. For resource types that share a single KeyHandle per project and location, the response can contain more than one `KeyHandle` for the same resource type. This happens when the CryptoKey of an earlier `KeyHandle` is unusable, and a new `KeyHandle` and `CryptoKey` have been provisioned to replace them. For example, a `CryptoKey` becomes unusable when its primary `CryptoKeyVersion` is `DISABLED` or `DESTROYED`.
 
           [GET v1/{+parent}/keyHandles]
 

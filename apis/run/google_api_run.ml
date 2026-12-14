@@ -1,4 +1,4 @@
-(* Generated from the Discovery document of run v2 (revision 20261201). Do not edit. *)
+(* Generated from the Discovery document of run v2 (revision 20261204). Do not edit. *)
 
 [@@@alert "-internal"]
 
@@ -902,6 +902,7 @@ and google_devtools_cloudbuild_v1_build_options = {
   log_streaming_option : [ `Stream_default | `Stream_on | `Stream_off | `Unrecognized of string ] option;
   logging : [ `Logging_unspecified | `Legacy | `Gcs_only | `Stackdriver_only | `Cloud_logging_only | `None | `Unrecognized of string ] option;
   machine_type : [ `Unspecified | `N1_highcpu_8 | `N1_highcpu_32 | `E2_highcpu_8 | `E2_highcpu_32 | `E2_medium | `E2_standard_2 | `Unrecognized of string ] option;
+  metrics : google_devtools_cloudbuild_v1_metrics option;
   pool : google_devtools_cloudbuild_v1_pool_option option;
   pubsub_topic : string option;
   ranked_machine_series : [ `Machine_series_unspecified | `Machine_series_e | `Machine_series_n | `Machine_series_c | `Unrecognized of string ] list option;
@@ -1048,6 +1049,10 @@ and google_devtools_cloudbuild_v1_maven_artifact = {
   path : string option;
   repository : string option;
   version : string option;
+}
+
+and google_devtools_cloudbuild_v1_metrics = {
+  sampling_interval : string option;
 }
 
 and google_devtools_cloudbuild_v1_npm_package = {
@@ -3552,6 +3557,7 @@ and google_devtools_cloudbuild_v1_build_options_of_yojson json : google_devtools
     log_streaming_option = member "logStreamingOption" json |> to_option (fun json -> match to_string json with "STREAM_DEFAULT" -> `Stream_default | "STREAM_ON" -> `Stream_on | "STREAM_OFF" -> `Stream_off | value -> `Unrecognized value);
     logging = member "logging" json |> to_option (fun json -> match to_string json with "LOGGING_UNSPECIFIED" -> `Logging_unspecified | "LEGACY" -> `Legacy | "GCS_ONLY" -> `Gcs_only | "STACKDRIVER_ONLY" -> `Stackdriver_only | "CLOUD_LOGGING_ONLY" -> `Cloud_logging_only | "NONE" -> `None | value -> `Unrecognized value);
     machine_type = member "machineType" json |> to_option (fun json -> match to_string json with "UNSPECIFIED" -> `Unspecified | "N1_HIGHCPU_8" -> `N1_highcpu_8 | "N1_HIGHCPU_32" -> `N1_highcpu_32 | "E2_HIGHCPU_8" -> `E2_highcpu_8 | "E2_HIGHCPU_32" -> `E2_highcpu_32 | "E2_MEDIUM" -> `E2_medium | "E2_STANDARD_2" -> `E2_standard_2 | value -> `Unrecognized value);
+    metrics = member "metrics" json |> to_option google_devtools_cloudbuild_v1_metrics_of_yojson;
     pool = member "pool" json |> to_option google_devtools_cloudbuild_v1_pool_option_of_yojson;
     pubsub_topic = member "pubsubTopic" json |> to_option to_string;
     ranked_machine_series = member "rankedMachineSeries" json |> to_option (convert_each (fun json -> match to_string json with "MACHINE_SERIES_UNSPECIFIED" -> `Machine_series_unspecified | "MACHINE_SERIES_E" -> `Machine_series_e | "MACHINE_SERIES_N" -> `Machine_series_n | "MACHINE_SERIES_C" -> `Machine_series_c | value -> `Unrecognized value));
@@ -3578,6 +3584,7 @@ and yojson_of_google_devtools_cloudbuild_v1_build_options (value : google_devtoo
          Option.map (fun field -> ("logStreamingOption", (fun value -> `String ((function `Stream_default -> "STREAM_DEFAULT" | `Stream_on -> "STREAM_ON" | `Stream_off -> "STREAM_OFF" | `Unrecognized value -> value) value)) field)) value.log_streaming_option;
          Option.map (fun field -> ("logging", (fun value -> `String ((function `Logging_unspecified -> "LOGGING_UNSPECIFIED" | `Legacy -> "LEGACY" | `Gcs_only -> "GCS_ONLY" | `Stackdriver_only -> "STACKDRIVER_ONLY" | `Cloud_logging_only -> "CLOUD_LOGGING_ONLY" | `None -> "NONE" | `Unrecognized value -> value) value)) field)) value.logging;
          Option.map (fun field -> ("machineType", (fun value -> `String ((function `Unspecified -> "UNSPECIFIED" | `N1_highcpu_8 -> "N1_HIGHCPU_8" | `N1_highcpu_32 -> "N1_HIGHCPU_32" | `E2_highcpu_8 -> "E2_HIGHCPU_8" | `E2_highcpu_32 -> "E2_HIGHCPU_32" | `E2_medium -> "E2_MEDIUM" | `E2_standard_2 -> "E2_STANDARD_2" | `Unrecognized value -> value) value)) field)) value.machine_type;
+         Option.map (fun field -> ("metrics", yojson_of_google_devtools_cloudbuild_v1_metrics field)) value.metrics;
          Option.map (fun field -> ("pool", yojson_of_google_devtools_cloudbuild_v1_pool_option field)) value.pool;
          Option.map (fun field -> ("pubsubTopic", (fun value -> `String value) field)) value.pubsub_topic;
          Option.map (fun field -> ("rankedMachineSeries", (fun items -> `List (List.map (fun value -> `String ((function `Machine_series_unspecified -> "MACHINE_SERIES_UNSPECIFIED" | `Machine_series_e -> "MACHINE_SERIES_E" | `Machine_series_n -> "MACHINE_SERIES_N" | `Machine_series_c -> "MACHINE_SERIES_C" | `Unrecognized value -> value) value)) items)) field)) value.ranked_machine_series;
@@ -3959,6 +3966,19 @@ and yojson_of_google_devtools_cloudbuild_v1_maven_artifact (value : google_devto
          Option.map (fun field -> ("path", (fun value -> `String value) field)) value.path;
          Option.map (fun field -> ("repository", (fun value -> `String value) field)) value.repository;
          Option.map (fun field -> ("version", (fun value -> `String value) field)) value.version;
+       ])
+
+and google_devtools_cloudbuild_v1_metrics_of_yojson json : google_devtools_cloudbuild_v1_metrics =
+  let open Yojson.Safe.Util in
+  {
+    sampling_interval = member "samplingInterval" json |> to_option to_string;
+  }
+
+and yojson_of_google_devtools_cloudbuild_v1_metrics (value : google_devtools_cloudbuild_v1_metrics) : Yojson.Safe.t =
+  `Assoc
+    (List.filter_map Fun.id
+       [
+         Option.map (fun field -> ("samplingInterval", (fun value -> `String value) field)) value.sampling_interval;
        ])
 
 and google_devtools_cloudbuild_v1_npm_package_of_yojson json : google_devtools_cloudbuild_v1_npm_package =
@@ -4792,7 +4812,7 @@ let make_google_devtools_cloudbuild_v1_build_approval ?config ?result ?state () 
 
 let make_google_devtools_cloudbuild_v1_build_operation_metadata ?build () : google_devtools_cloudbuild_v1_build_operation_metadata = { build }
 
-let make_google_devtools_cloudbuild_v1_build_options ?automap_substitutions ?default_logs_bucket_behavior ?disk_size_gb ?dynamic_substitutions ?enable_structured_logging ?env ?log_streaming_option ?logging ?machine_type ?pool ?pubsub_topic ?ranked_machine_series ?requested_verify_option ?resolved_worker_release ?secret_env ?source_provenance_hash ?substitution_option ?volumes ?worker_pool ?worker_release () : google_devtools_cloudbuild_v1_build_options = { automap_substitutions; default_logs_bucket_behavior; disk_size_gb; dynamic_substitutions; enable_structured_logging; env; log_streaming_option; logging; machine_type; pool; pubsub_topic; ranked_machine_series; requested_verify_option; resolved_worker_release; secret_env; source_provenance_hash; substitution_option; volumes; worker_pool; worker_release }
+let make_google_devtools_cloudbuild_v1_build_options ?automap_substitutions ?default_logs_bucket_behavior ?disk_size_gb ?dynamic_substitutions ?enable_structured_logging ?env ?log_streaming_option ?logging ?machine_type ?metrics ?pool ?pubsub_topic ?ranked_machine_series ?requested_verify_option ?resolved_worker_release ?secret_env ?source_provenance_hash ?substitution_option ?volumes ?worker_pool ?worker_release () : google_devtools_cloudbuild_v1_build_options = { automap_substitutions; default_logs_bucket_behavior; disk_size_gb; dynamic_substitutions; enable_structured_logging; env; log_streaming_option; logging; machine_type; metrics; pool; pubsub_topic; ranked_machine_series; requested_verify_option; resolved_worker_release; secret_env; source_provenance_hash; substitution_option; volumes; worker_pool; worker_release }
 
 let make_google_devtools_cloudbuild_v1_build_resource_usage ?average_cpu_utilization ?average_memory_utilization ?peak_cpu_utilization ?peak_memory_utilization ?total_cpu_duration () : google_devtools_cloudbuild_v1_build_resource_usage = { average_cpu_utilization; average_memory_utilization; peak_cpu_utilization; peak_memory_utilization; total_cpu_duration }
 
@@ -4833,6 +4853,8 @@ let make_google_devtools_cloudbuild_v1_http_config ?proxy_secret_version_name ()
 let make_google_devtools_cloudbuild_v1_inline_secret ?env_map ?kms_key_name () : google_devtools_cloudbuild_v1_inline_secret = { env_map; kms_key_name }
 
 let make_google_devtools_cloudbuild_v1_maven_artifact ?artifact_id ?deploy_folder ?group_id ?path ?repository ?version () : google_devtools_cloudbuild_v1_maven_artifact = { artifact_id; deploy_folder; group_id; path; repository; version }
+
+let make_google_devtools_cloudbuild_v1_metrics ?sampling_interval () : google_devtools_cloudbuild_v1_metrics = { sampling_interval }
 
 let make_google_devtools_cloudbuild_v1_npm_package ?package_path ?repository () : google_devtools_cloudbuild_v1_npm_package = { package_path; repository }
 
