@@ -1,6 +1,6 @@
-(* Generated from the Discovery document of bigquery v2 (revision 20261117). Do not edit. *)
+(* Generated from the Discovery document of bigquery v2 (revision 20261130). Do not edit. *)
 
-(** BigQuery API (bigquery v2, revision 20261117).
+(** BigQuery API (bigquery v2, revision 20261130).
 
     A data platform for customers to create, manage, share and query data.
 
@@ -156,6 +156,7 @@ and big_lake_configuration = {
   metadata_export_mode : [ `Metadata_export_mode_unspecified | `Async | `Manual | `Unrecognized of string ] option;  (** Optional. The type of Metadata Export for BigLake Managed Tables. *)
   storage_uri : string option;  (** Optional. The fully qualified location prefix of the external folder where table data is stored. The '*' wildcard character is not allowed. The URI should be in the format `gs://bucket/path_to_table/` *)
   table_format : [ `Table_format_unspecified | `Iceberg | `Unrecognized of string ] option;  (** Optional. The table format the metadata only snapshots are stored in. *)
+  table_format_version : string option;  (** Optional. The format version of the table. ICEBERG supported format versions: '2' (Default), '3'. *)
 }
 
 and big_query_model_training = {
@@ -383,7 +384,7 @@ and dataset = {
   etag : string option;  (** Output only. A hash of the resource. *)
   external_catalog_dataset_options : external_catalog_dataset_options option;  (** Optional. Options defining open source compatible datasets living in the BigQuery catalog. Contains metadata of open source database, schema or namespace represented by the current dataset. *)
   external_dataset_reference : external_dataset_reference option;  (** Optional. Reference to a read-only external dataset defined in data catalogs outside of BigQuery. Filled out when the dataset type is EXTERNAL. *)
-  failover_reservation_id : string option;  (** Optional. The failover reservation associated with the dataset in the regionless format. Example: .. To learn about about failover reservations see: https://docs.cloud.google.com/bigquery/docs/managed-disaster-recovery#overview *)
+  failover_reservation_id : string option;  (** Optional. The failover reservation associated with the dataset, in regionless format. For example, `\{admin_project\}.\{failover_reservation\}`. To learn about failover reservations, see \[Managed disaster recovery overview\](https://cloud.google.com/bigquery/docs/managed-disaster-recovery#overview). *)
   friendly_name : string option;  (** Optional. A descriptive name for the dataset. *)
   id : string option;  (** Output only. The fully-qualified unique name of the dataset in the format projectId:datasetId. The dataset name without the project name is given in the datasetId field. When creating a new dataset, leave this field blank, and instead specify the datasetId field. *)
   is_case_insensitive : bool option;  (** Optional. TRUE if the dataset and its table names are case-insensitive, otherwise FALSE. By default, this is FALSE, which means the dataset and its table names are case-sensitive. This field does not affect routine references. *)
@@ -492,6 +493,16 @@ and double_range = {
 (** Configuration for Cloud KMS encryption settings. *)
 and encryption_configuration = {
   kms_key_name : string option;  (** Optional. Describes the Cloud KMS encryption key that will be used to protect destination BigQuery table. The BigQuery Service Account associated with your project requires access to this encryption key. *)
+}
+
+(** GenAi stats for a single model endpoint and traffic type. *)
+and endpoint_gen_ai_stats = {
+  cache_tokens_details : modality_token_count list option;  (** List of modalities that were cached in the request input. There will be one ModalityTokenCount per modality and hence cache_tokens_details will be at most size N where N is the number of supported modalities. *)
+  candidates_tokens_details : modality_token_count list option;  (** List of modalities that were returned in the response. There will be one ModalityTokenCount per modality and hence candidates_tokens_details will be at most size N where N is the number of supported modalities. *)
+  endpoint : string option;  (** Name of model endpoint that returns token information. e.g. gemini-2.0-flash, text-embedding-004, etc *)
+  prompt_tokens_details : modality_token_count list option;  (** List of modalities that were processed in the request input. There will be one ModalityTokenCount per modality and hence prompt_tokens_details will be at most size N where N is the number of supported modalities. *)
+  thoughts_token_count : string option;  (** Total number of tokens present in thoughts output. *)
+  traffic_type : [ `Traffic_type_unspecified | `On_demand | `Provisioned_throughput | `Unrecognized of string ] option;  (** Traffic type. This shows whether a request consumes Pay-As-You-Go or Provisioned Throughput quota. *)
 }
 
 (** A single entry in the confusion matrix. *)
@@ -708,6 +719,7 @@ and gen_ai_function_stats = {
 
 (** GenAi stats for the query job. *)
 and gen_ai_stats = {
+  endpoint_stats : endpoint_gen_ai_stats list option;  (** List of GenAiStats for the query job. Each item in the list represents the token consumption for each model endpoint and traffic type that the query was inferencing against. We only reports up to 50 items. *)
   error_stats : gen_ai_error_stats option;  (** Job level error stats across all GenAi functions *)
   function_stats : gen_ai_function_stats list option;  (** Function level stats for GenAI Functions. For more information, see \[Generative AI overview\](https://docs.cloud.google.com/bigquery/docs/generative-ai-overview). *)
 }
@@ -1041,6 +1053,7 @@ and job_configuration_table_copy = {
   destination_expiration_time : string option;  (** Optional. The time when the destination table expires. Expired tables will be deleted and their storage reclaimed. *)
   destination_table : table_reference option;  (** \[Required\] The destination table. *)
   operation_type : [ `Operation_type_unspecified | `Copy | `Snapshot | `Restore | `Clone | `Unrecognized of string ] option;  (** Optional. Supported operation types in table copy job. *)
+  recover_from_failsafe_storage : bool option;  (** Optional. Optional. Indicates whether to recover a table from fail-safe storage when copying from a source table with a time-travel decorator (`table\@`). Only supported for single-region `COPY` operations (`operation_type` is `COPY` or `OPERATION_TYPE_UNSPECIFIED`). *)
   source_table : table_reference option;  (** \[Pick one\] Source table to copy. *)
   source_tables : table_reference list option;  (** \[Pick one\] Source tables to copy. *)
   write_disposition : string option;  (** Optional. Specifies the action that occurs if the destination table already exists. The following values are supported: * WRITE_TRUNCATE: If the table already exists, BigQuery overwrites the table data and uses the schema and table constraints from the source table. * WRITE_APPEND: If the table already exists, BigQuery appends the data to the table. * WRITE_EMPTY: If the table already exists and contains data, a 'duplicate' error is returned in the job result. The default value is WRITE_EMPTY. Each action is atomic and only occurs if BigQuery is able to complete the job successfully. Creation, truncation and append actions occur as one atomic update upon job completion. *)
@@ -1311,6 +1324,12 @@ and ml_statistics = {
   max_iterations : string option;  (** Output only. Maximum number of iterations specified as max_iterations in the 'CREATE MODEL' query. The actual number of iterations may be less than this number due to early stop. *)
   model_type : [ `Model_type_unspecified | `Linear_regression | `Logistic_regression | `Kmeans | `Matrix_factorization | `Dnn_classifier | `Tensorflow | `Dnn_regressor | `Xgboost | `Boosted_tree_regressor | `Boosted_tree_classifier | `Arima | `Automl_regressor | `Automl_classifier | `Pca | `Dnn_linear_combined_classifier | `Dnn_linear_combined_regressor | `Autoencoder | `Arima_plus | `Arima_plus_xreg | `Random_forest_regressor | `Random_forest_classifier | `Tensorflow_lite | `Onnx | `Transform_only | `Contribution_analysis | `Unrecognized of string ] option;  (** Output only. The type of the model that is being trained. *)
   training_type : [ `Training_type_unspecified | `Single_training | `Hparam_tuning | `Unrecognized of string ] option;  (** Output only. Training type of the job. *)
+}
+
+(** Modality token count for a single modality. *)
+and modality_token_count = {
+  modality : [ `Modality_unspecified | `Text | `Image | `Video | `Audio | `Document | `Unrecognized of string ] option;  (** The modality associated with this token count. *)
+  token_count : string option;  (** Number of tokens. *)
 }
 
 and model = {
@@ -1628,22 +1647,22 @@ and remote_model_info = {
   speech_recognizer : string option;  (** Output only. The name of the speech recognizer to use for speech recognition. The expected format is `projects/\{project\}/locations/\{location\}/recognizers/\{recognizer\}`. Customers can specify this field at model creation. If not specified, a default recognizer `projects/\{model project\}/locations/global/recognizers/_` will be used. See more details at \[recognizers\](https://cloud.google.com/speech-to-text/v2/docs/reference/rest/v2/projects.locations.recognizers) *)
 }
 
-(** The replica metadata of the dataset. If the dataset has two or more replicas, it's considered a cross region replicated (CRR) dataset. *)
+(** The replica metadata of the dataset. If the dataset has two or more replicas, it's considered a cross-region replicated (CRR) dataset. *)
 and replica = {
-  backfill_completion_time : string option;  (** Output only. The time when the backfill was completed and replica is ready to use. *)
-  creation_time : string option;  (** Output only. The timestamp when the replica was created. For any dataset's first replica, this should be set to the dataset's creation_time. *)
-  failover_reservation_uri : string option;  (** Output only. Failover reservation ID for the replica's region if this replica is used for DR. Fully-qualified format, e.g. 'projects/some-project/locations/US/reservations/some-reservation' The location portion of the format is upper case if 'US' or 'EU', otherwise a lower case cloud region like 'asia-northeast1'. *)
-  id : string option;  (** Required. The user-visible string identifier for this dataset replica. This is generally named after the region. *)
-  location : string option;  (** Required. The logical bigquery region where this replica is located. This is upper case if 'US' or 'EU', otherwise a lower case cloud region like 'asia-northeast1'. *)
-  primary_assignment_completion_time : string option;  (** Output only. After a new primary assignment is made, this is the time that the dataset's data has been fully replicated to the replica, and after which the system will use current reads in the new primary replica. *)
-  primary_assignment_time : string option;  (** Output only. The time at which the replica was assigned primary. Only one replica will have this field populated at any point. *)
-  replica_options : replica_options option;  (** Optional. Contains modify options on the replica such as set a kms key on the replica. *)
-  replica_state : [ `Replica_state_unspecified | `Primary | `Secondary | `Assigned_primary | `Previously_assigned_primary | `Backfilling | `Unrecognized of string ] option;  (** Output only. Gives an explicit indicator of the replica primary state. *)
+  backfill_completion_time : string option;  (** Output only. The time when the backfill was completed and the replica is ready to use. *)
+  creation_time : string option;  (** Output only. The timestamp when the replica was created. For any dataset's first replica, this matches the dataset's `creation_time`. *)
+  failover_reservation_uri : string option;  (** Output only. The failover reservation resource name for the replica's region if this replica is used for disaster recovery (DR). Fully-qualified format, for example: 'projects/\{project\}/locations/\{location\}/reservations/\{reservation\}'. The location portion of the format is uppercase if 'US' or 'EU', otherwise a lowercase cloud region like 'asia-northeast1'. *)
+  id : string option;  (** Required. The user-visible string identifier for this dataset replica. For example, `us-east4-replica`. *)
+  location : string option;  (** Required. The logical BigQuery region where this replica is located. This is uppercase if 'US' or 'EU', otherwise a lowercase cloud region like 'asia-northeast1'. For more information, see \[Dataset locations\](https://cloud.google.com/bigquery/docs/locations). *)
+  primary_assignment_completion_time : string option;  (** Output only. After a new primary assignment is made, this is the time that the dataset's data has been fully replicated to the replica, and after which the system uses current reads in the new primary replica. *)
+  primary_assignment_time : string option;  (** Output only. The time at which the replica was assigned primary. Only one replica has this field populated at any point. *)
+  replica_options : replica_options option;  (** Optional. Contains modification options for the replica, such as setting a Cloud KMS key. *)
+  replica_state : [ `Replica_state_unspecified | `Primary | `Secondary | `Assigned_primary | `Previously_assigned_primary | `Backfilling | `Unrecognized of string ] option;  (** Output only. The current replication state of the replica. *)
 }
 
 (** Options set by the user when creating the replica. These include region-specific dataset values, for example default KMS key name. When a resource is replicated, the destination region's replica contains values that should be overwritten in the destination region. *)
 and replica_options = {
-  default_kms_key_name : string option;  (** Optional. Default KMS encryption key name. *)
+  default_kms_key_name : string option;  (** Optional. The default Cloud KMS encryption key resource name for the replica. *)
 }
 
 (** Output-only policy member strings of a Google Cloud resource's built-in identity. *)
@@ -2533,6 +2552,7 @@ val make_big_lake_configuration :
   ?metadata_export_mode:[ `Metadata_export_mode_unspecified | `Async | `Manual | `Unrecognized of string ] ->
   ?storage_uri:string ->
   ?table_format:[ `Table_format_unspecified | `Iceberg | `Unrecognized of string ] ->
+  ?table_format_version:string ->
   unit ->
   big_lake_configuration
 
@@ -3002,6 +3022,19 @@ val make_encryption_configuration :
   unit ->
   encryption_configuration
 
+val endpoint_gen_ai_stats_of_yojson : Yojson.Safe.t -> endpoint_gen_ai_stats
+val yojson_of_endpoint_gen_ai_stats : endpoint_gen_ai_stats -> Yojson.Safe.t
+
+val make_endpoint_gen_ai_stats :
+  ?cache_tokens_details:modality_token_count list ->
+  ?candidates_tokens_details:modality_token_count list ->
+  ?endpoint:string ->
+  ?prompt_tokens_details:modality_token_count list ->
+  ?thoughts_token_count:string ->
+  ?traffic_type:[ `Traffic_type_unspecified | `On_demand | `Provisioned_throughput | `Unrecognized of string ] ->
+  unit ->
+  endpoint_gen_ai_stats
+
 val entry_of_yojson : Yojson.Safe.t -> entry
 val yojson_of_entry : entry -> Yojson.Safe.t
 
@@ -3288,6 +3321,7 @@ val gen_ai_stats_of_yojson : Yojson.Safe.t -> gen_ai_stats
 val yojson_of_gen_ai_stats : gen_ai_stats -> Yojson.Safe.t
 
 val make_gen_ai_stats :
+  ?endpoint_stats:endpoint_gen_ai_stats list ->
   ?error_stats:gen_ai_error_stats ->
   ?function_stats:gen_ai_function_stats list ->
   unit ->
@@ -3713,6 +3747,7 @@ val make_job_configuration_table_copy :
   ?destination_expiration_time:string ->
   ?destination_table:table_reference ->
   ?operation_type:[ `Operation_type_unspecified | `Copy | `Snapshot | `Restore | `Clone | `Unrecognized of string ] ->
+  ?recover_from_failsafe_storage:bool ->
   ?source_table:table_reference ->
   ?source_tables:table_reference list ->
   ?write_disposition:string ->
@@ -4074,6 +4109,15 @@ val make_ml_statistics :
   ?training_type:[ `Training_type_unspecified | `Single_training | `Hparam_tuning | `Unrecognized of string ] ->
   unit ->
   ml_statistics
+
+val modality_token_count_of_yojson : Yojson.Safe.t -> modality_token_count
+val yojson_of_modality_token_count : modality_token_count -> Yojson.Safe.t
+
+val make_modality_token_count :
+  ?modality:[ `Modality_unspecified | `Text | `Image | `Video | `Audio | `Document | `Unrecognized of string ] ->
+  ?token_count:string ->
+  unit ->
+  modality_token_count
 
 val model_of_yojson : Yojson.Safe.t -> model
 val yojson_of_model : model -> Yojson.Safe.t

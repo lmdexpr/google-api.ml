@@ -1,6 +1,6 @@
-(* Generated from the Discovery document of tasks v1 (revision 20261201). Do not edit. *)
+(* Generated from the Discovery document of tasks v1 (revision 20261208). Do not edit. *)
 
-(** Google Tasks API (tasks v1, revision 20261201).
+(** Google Tasks API (tasks v1, revision 20261208).
 
     The Google Tasks API lets you manage your tasks and task lists.
 

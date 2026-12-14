@@ -1,4 +1,4 @@
-(* Generated from the Discovery document of bigquery v2 (revision 20261117). Do not edit. *)
+(* Generated from the Discovery document of bigquery v2 (revision 20261130). Do not edit. *)
 
 [@@@alert "-internal"]
 
@@ -132,6 +132,7 @@ and big_lake_configuration = {
   metadata_export_mode : [ `Metadata_export_mode_unspecified | `Async | `Manual | `Unrecognized of string ] option;
   storage_uri : string option;
   table_format : [ `Table_format_unspecified | `Iceberg | `Unrecognized of string ] option;
+  table_format_version : string option;
 }
 
 and big_query_model_training = {
@@ -436,6 +437,15 @@ and encryption_configuration = {
   kms_key_name : string option;
 }
 
+and endpoint_gen_ai_stats = {
+  cache_tokens_details : modality_token_count list option;
+  candidates_tokens_details : modality_token_count list option;
+  endpoint : string option;
+  prompt_tokens_details : modality_token_count list option;
+  thoughts_token_count : string option;
+  traffic_type : [ `Traffic_type_unspecified | `On_demand | `Provisioned_throughput | `Unrecognized of string ] option;
+}
+
 and entry = {
   item_count : string option;
   predicted_label : string option;
@@ -627,6 +637,7 @@ and gen_ai_function_stats = {
 }
 
 and gen_ai_stats = {
+  endpoint_stats : endpoint_gen_ai_stats list option;
   error_stats : gen_ai_error_stats option;
   function_stats : gen_ai_function_stats list option;
 }
@@ -932,6 +943,7 @@ and job_configuration_table_copy = {
   destination_expiration_time : string option;
   destination_table : table_reference option;
   operation_type : [ `Operation_type_unspecified | `Copy | `Snapshot | `Restore | `Clone | `Unrecognized of string ] option;
+  recover_from_failsafe_storage : bool option;
   source_table : table_reference option;
   source_tables : table_reference list option;
   write_disposition : string option;
@@ -1177,6 +1189,11 @@ and ml_statistics = {
   max_iterations : string option;
   model_type : [ `Model_type_unspecified | `Linear_regression | `Logistic_regression | `Kmeans | `Matrix_factorization | `Dnn_classifier | `Tensorflow | `Dnn_regressor | `Xgboost | `Boosted_tree_regressor | `Boosted_tree_classifier | `Arima | `Automl_regressor | `Automl_classifier | `Pca | `Dnn_linear_combined_classifier | `Dnn_linear_combined_regressor | `Autoencoder | `Arima_plus | `Arima_plus_xreg | `Random_forest_regressor | `Random_forest_classifier | `Tensorflow_lite | `Onnx | `Transform_only | `Contribution_analysis | `Unrecognized of string ] option;
   training_type : [ `Training_type_unspecified | `Single_training | `Hparam_tuning | `Unrecognized of string ] option;
+}
+
+and modality_token_count = {
+  modality : [ `Modality_unspecified | `Text | `Image | `Video | `Audio | `Document | `Unrecognized of string ] option;
+  token_count : string option;
 }
 
 and model = {
@@ -2458,6 +2475,7 @@ and big_lake_configuration_of_yojson json : big_lake_configuration =
     metadata_export_mode = member "metadataExportMode" json |> to_option (fun json -> match to_string json with "METADATA_EXPORT_MODE_UNSPECIFIED" -> `Metadata_export_mode_unspecified | "ASYNC" -> `Async | "MANUAL" -> `Manual | value -> `Unrecognized value);
     storage_uri = member "storageUri" json |> to_option to_string;
     table_format = member "tableFormat" json |> to_option (fun json -> match to_string json with "TABLE_FORMAT_UNSPECIFIED" -> `Table_format_unspecified | "ICEBERG" -> `Iceberg | value -> `Unrecognized value);
+    table_format_version = member "tableFormatVersion" json |> to_option to_string;
   }
 
 and yojson_of_big_lake_configuration (value : big_lake_configuration) : Yojson.Safe.t =
@@ -2469,6 +2487,7 @@ and yojson_of_big_lake_configuration (value : big_lake_configuration) : Yojson.S
          Option.map (fun field -> ("metadataExportMode", (fun value -> `String ((function `Metadata_export_mode_unspecified -> "METADATA_EXPORT_MODE_UNSPECIFIED" | `Async -> "ASYNC" | `Manual -> "MANUAL" | `Unrecognized value -> value) value)) field)) value.metadata_export_mode;
          Option.map (fun field -> ("storageUri", (fun value -> `String value) field)) value.storage_uri;
          Option.map (fun field -> ("tableFormat", (fun value -> `String ((function `Table_format_unspecified -> "TABLE_FORMAT_UNSPECIFIED" | `Iceberg -> "ICEBERG" | `Unrecognized value -> value) value)) field)) value.table_format;
+         Option.map (fun field -> ("tableFormatVersion", (fun value -> `String value) field)) value.table_format_version;
        ])
 
 and big_query_model_training_of_yojson json : big_query_model_training =
@@ -3280,6 +3299,29 @@ and yojson_of_encryption_configuration (value : encryption_configuration) : Yojs
          Option.map (fun field -> ("kmsKeyName", (fun value -> `String value) field)) value.kms_key_name;
        ])
 
+and endpoint_gen_ai_stats_of_yojson json : endpoint_gen_ai_stats =
+  let open Yojson.Safe.Util in
+  {
+    cache_tokens_details = member "cacheTokensDetails" json |> to_option (convert_each modality_token_count_of_yojson);
+    candidates_tokens_details = member "candidatesTokensDetails" json |> to_option (convert_each modality_token_count_of_yojson);
+    endpoint = member "endpoint" json |> to_option to_string;
+    prompt_tokens_details = member "promptTokensDetails" json |> to_option (convert_each modality_token_count_of_yojson);
+    thoughts_token_count = member "thoughtsTokenCount" json |> to_option to_string;
+    traffic_type = member "trafficType" json |> to_option (fun json -> match to_string json with "TRAFFIC_TYPE_UNSPECIFIED" -> `Traffic_type_unspecified | "ON_DEMAND" -> `On_demand | "PROVISIONED_THROUGHPUT" -> `Provisioned_throughput | value -> `Unrecognized value);
+  }
+
+and yojson_of_endpoint_gen_ai_stats (value : endpoint_gen_ai_stats) : Yojson.Safe.t =
+  `Assoc
+    (List.filter_map Fun.id
+       [
+         Option.map (fun field -> ("cacheTokensDetails", (fun items -> `List (List.map yojson_of_modality_token_count items)) field)) value.cache_tokens_details;
+         Option.map (fun field -> ("candidatesTokensDetails", (fun items -> `List (List.map yojson_of_modality_token_count items)) field)) value.candidates_tokens_details;
+         Option.map (fun field -> ("endpoint", (fun value -> `String value) field)) value.endpoint;
+         Option.map (fun field -> ("promptTokensDetails", (fun items -> `List (List.map yojson_of_modality_token_count items)) field)) value.prompt_tokens_details;
+         Option.map (fun field -> ("thoughtsTokenCount", (fun value -> `String value) field)) value.thoughts_token_count;
+         Option.map (fun field -> ("trafficType", (fun value -> `String ((function `Traffic_type_unspecified -> "TRAFFIC_TYPE_UNSPECIFIED" | `On_demand -> "ON_DEMAND" | `Provisioned_throughput -> "PROVISIONED_THROUGHPUT" | `Unrecognized value -> value) value)) field)) value.traffic_type;
+       ])
+
 and entry_of_yojson json : entry =
   let open Yojson.Safe.Util in
   {
@@ -3778,6 +3820,7 @@ and yojson_of_gen_ai_function_stats (value : gen_ai_function_stats) : Yojson.Saf
 and gen_ai_stats_of_yojson json : gen_ai_stats =
   let open Yojson.Safe.Util in
   {
+    endpoint_stats = member "endpointStats" json |> to_option (convert_each endpoint_gen_ai_stats_of_yojson);
     error_stats = member "errorStats" json |> to_option gen_ai_error_stats_of_yojson;
     function_stats = member "functionStats" json |> to_option (convert_each gen_ai_function_stats_of_yojson);
   }
@@ -3786,6 +3829,7 @@ and yojson_of_gen_ai_stats (value : gen_ai_stats) : Yojson.Safe.t =
   `Assoc
     (List.filter_map Fun.id
        [
+         Option.map (fun field -> ("endpointStats", (fun items -> `List (List.map yojson_of_endpoint_gen_ai_stats items)) field)) value.endpoint_stats;
          Option.map (fun field -> ("errorStats", yojson_of_gen_ai_error_stats field)) value.error_stats;
          Option.map (fun field -> ("functionStats", (fun items -> `List (List.map yojson_of_gen_ai_function_stats items)) field)) value.function_stats;
        ])
@@ -4533,6 +4577,7 @@ and job_configuration_table_copy_of_yojson json : job_configuration_table_copy =
     destination_expiration_time = member "destinationExpirationTime" json |> to_option to_string;
     destination_table = member "destinationTable" json |> to_option table_reference_of_yojson;
     operation_type = member "operationType" json |> to_option (fun json -> match to_string json with "OPERATION_TYPE_UNSPECIFIED" -> `Operation_type_unspecified | "COPY" -> `Copy | "SNAPSHOT" -> `Snapshot | "RESTORE" -> `Restore | "CLONE" -> `Clone | value -> `Unrecognized value);
+    recover_from_failsafe_storage = member "recoverFromFailsafeStorage" json |> to_option to_bool;
     source_table = member "sourceTable" json |> to_option table_reference_of_yojson;
     source_tables = member "sourceTables" json |> to_option (convert_each table_reference_of_yojson);
     write_disposition = member "writeDisposition" json |> to_option to_string;
@@ -4547,6 +4592,7 @@ and yojson_of_job_configuration_table_copy (value : job_configuration_table_copy
          Option.map (fun field -> ("destinationExpirationTime", (fun value -> `String value) field)) value.destination_expiration_time;
          Option.map (fun field -> ("destinationTable", yojson_of_table_reference field)) value.destination_table;
          Option.map (fun field -> ("operationType", (fun value -> `String ((function `Operation_type_unspecified -> "OPERATION_TYPE_UNSPECIFIED" | `Copy -> "COPY" | `Snapshot -> "SNAPSHOT" | `Restore -> "RESTORE" | `Clone -> "CLONE" | `Unrecognized value -> value) value)) field)) value.operation_type;
+         Option.map (fun field -> ("recoverFromFailsafeStorage", (fun value -> `Bool value) field)) value.recover_from_failsafe_storage;
          Option.map (fun field -> ("sourceTable", yojson_of_table_reference field)) value.source_table;
          Option.map (fun field -> ("sourceTables", (fun items -> `List (List.map yojson_of_table_reference items)) field)) value.source_tables;
          Option.map (fun field -> ("writeDisposition", (fun value -> `String value) field)) value.write_disposition;
@@ -5178,6 +5224,21 @@ and yojson_of_ml_statistics (value : ml_statistics) : Yojson.Safe.t =
          Option.map (fun field -> ("maxIterations", (fun value -> `String value) field)) value.max_iterations;
          Option.map (fun field -> ("modelType", (fun value -> `String ((function `Model_type_unspecified -> "MODEL_TYPE_UNSPECIFIED" | `Linear_regression -> "LINEAR_REGRESSION" | `Logistic_regression -> "LOGISTIC_REGRESSION" | `Kmeans -> "KMEANS" | `Matrix_factorization -> "MATRIX_FACTORIZATION" | `Dnn_classifier -> "DNN_CLASSIFIER" | `Tensorflow -> "TENSORFLOW" | `Dnn_regressor -> "DNN_REGRESSOR" | `Xgboost -> "XGBOOST" | `Boosted_tree_regressor -> "BOOSTED_TREE_REGRESSOR" | `Boosted_tree_classifier -> "BOOSTED_TREE_CLASSIFIER" | `Arima -> "ARIMA" | `Automl_regressor -> "AUTOML_REGRESSOR" | `Automl_classifier -> "AUTOML_CLASSIFIER" | `Pca -> "PCA" | `Dnn_linear_combined_classifier -> "DNN_LINEAR_COMBINED_CLASSIFIER" | `Dnn_linear_combined_regressor -> "DNN_LINEAR_COMBINED_REGRESSOR" | `Autoencoder -> "AUTOENCODER" | `Arima_plus -> "ARIMA_PLUS" | `Arima_plus_xreg -> "ARIMA_PLUS_XREG" | `Random_forest_regressor -> "RANDOM_FOREST_REGRESSOR" | `Random_forest_classifier -> "RANDOM_FOREST_CLASSIFIER" | `Tensorflow_lite -> "TENSORFLOW_LITE" | `Onnx -> "ONNX" | `Transform_only -> "TRANSFORM_ONLY" | `Contribution_analysis -> "CONTRIBUTION_ANALYSIS" | `Unrecognized value -> value) value)) field)) value.model_type;
          Option.map (fun field -> ("trainingType", (fun value -> `String ((function `Training_type_unspecified -> "TRAINING_TYPE_UNSPECIFIED" | `Single_training -> "SINGLE_TRAINING" | `Hparam_tuning -> "HPARAM_TUNING" | `Unrecognized value -> value) value)) field)) value.training_type;
+       ])
+
+and modality_token_count_of_yojson json : modality_token_count =
+  let open Yojson.Safe.Util in
+  {
+    modality = member "modality" json |> to_option (fun json -> match to_string json with "MODALITY_UNSPECIFIED" -> `Modality_unspecified | "TEXT" -> `Text | "IMAGE" -> `Image | "VIDEO" -> `Video | "AUDIO" -> `Audio | "DOCUMENT" -> `Document | value -> `Unrecognized value);
+    token_count = member "tokenCount" json |> to_option to_string;
+  }
+
+and yojson_of_modality_token_count (value : modality_token_count) : Yojson.Safe.t =
+  `Assoc
+    (List.filter_map Fun.id
+       [
+         Option.map (fun field -> ("modality", (fun value -> `String ((function `Modality_unspecified -> "MODALITY_UNSPECIFIED" | `Text -> "TEXT" | `Image -> "IMAGE" | `Video -> "VIDEO" | `Audio -> "AUDIO" | `Document -> "DOCUMENT" | `Unrecognized value -> value) value)) field)) value.modality;
+         Option.map (fun field -> ("tokenCount", (fun value -> `String value) field)) value.token_count;
        ])
 
 and model_of_yojson json : model =
@@ -7629,7 +7690,7 @@ let make_bi_engine_reason ?code ?message () : bi_engine_reason = { code; message
 
 let make_bi_engine_statistics ?acceleration_mode ?bi_engine_mode ?bi_engine_reasons () : bi_engine_statistics = { acceleration_mode; bi_engine_mode; bi_engine_reasons }
 
-let make_big_lake_configuration ?connection_id ?file_format ?metadata_export_mode ?storage_uri ?table_format () : big_lake_configuration = { connection_id; file_format; metadata_export_mode; storage_uri; table_format }
+let make_big_lake_configuration ?connection_id ?file_format ?metadata_export_mode ?storage_uri ?table_format ?table_format_version () : big_lake_configuration = { connection_id; file_format; metadata_export_mode; storage_uri; table_format; table_format_version }
 
 let make_big_query_model_training ?current_iteration ?expected_total_iterations () : big_query_model_training = { current_iteration; expected_total_iterations }
 
@@ -7713,6 +7774,8 @@ let make_double_range ?max ?min () : double_range = { max; min }
 
 let make_encryption_configuration ?kms_key_name () : encryption_configuration = { kms_key_name }
 
+let make_endpoint_gen_ai_stats ?cache_tokens_details ?candidates_tokens_details ?endpoint ?prompt_tokens_details ?thoughts_token_count ?traffic_type () : endpoint_gen_ai_stats = { cache_tokens_details; candidates_tokens_details; endpoint; prompt_tokens_details; thoughts_token_count; traffic_type }
+
 let make_entry ?item_count ?predicted_label () : entry = { item_count; predicted_label }
 
 let make_error_proto ?debug_info ?location ?message ?reason () : error_proto = { debug_info; location; message; reason }
@@ -7759,7 +7822,7 @@ let make_gen_ai_function_error_stats ?errors ?num_failed_rows () : gen_ai_functi
 
 let make_gen_ai_function_stats ?cache_stats ?cost_optimization_stats ?error_stats ?function_name ?num_processed_rows ?prompt () : gen_ai_function_stats = { cache_stats; cost_optimization_stats; error_stats; function_name; num_processed_rows; prompt }
 
-let make_gen_ai_stats ?error_stats ?function_stats () : gen_ai_stats = { error_stats; function_stats }
+let make_gen_ai_stats ?endpoint_stats ?error_stats ?function_stats () : gen_ai_stats = { endpoint_stats; error_stats; function_stats }
 
 let make_generated_column ?generated_expression_info ?generated_mode () : generated_column = { generated_expression_info; generated_mode }
 
@@ -7819,7 +7882,7 @@ let make_job_configuration_load ?allow_jagged_rows ?allow_quoted_newlines ?autod
 
 let make_job_configuration_query ?allow_large_results ?clustering ?connection_properties ?continuous ?create_disposition ?create_session ?default_dataset ?destination_encryption_configuration ?destination_table ?flatten_results ?maximum_billing_tier ?maximum_bytes_billed ?parameter_mode ?preserve_nulls ?priority ?query ?query_parameters ?range_partitioning ?schema_update_options ?script_options ?secure_context ?system_variables ?table_definitions ?time_partitioning ?use_legacy_sql ?use_query_cache ?user_defined_function_resources ?write_disposition ?write_incremental_results () : job_configuration_query = { allow_large_results; clustering; connection_properties; continuous; create_disposition; create_session; default_dataset; destination_encryption_configuration; destination_table; flatten_results; maximum_billing_tier; maximum_bytes_billed; parameter_mode; preserve_nulls; priority; query; query_parameters; range_partitioning; schema_update_options; script_options; secure_context; system_variables; table_definitions; time_partitioning; use_legacy_sql; use_query_cache; user_defined_function_resources; write_disposition; write_incremental_results }
 
-let make_job_configuration_table_copy ?create_disposition ?destination_encryption_configuration ?destination_expiration_time ?destination_table ?operation_type ?source_table ?source_tables ?write_disposition () : job_configuration_table_copy = { create_disposition; destination_encryption_configuration; destination_expiration_time; destination_table; operation_type; source_table; source_tables; write_disposition }
+let make_job_configuration_table_copy ?create_disposition ?destination_encryption_configuration ?destination_expiration_time ?destination_table ?operation_type ?recover_from_failsafe_storage ?source_table ?source_tables ?write_disposition () : job_configuration_table_copy = { create_disposition; destination_encryption_configuration; destination_expiration_time; destination_table; operation_type; recover_from_failsafe_storage; source_table; source_tables; write_disposition }
 
 let make_job_creation_reason ?code () : job_creation_reason = { code }
 
@@ -7876,6 +7939,8 @@ let make_metadata_cache_staleness_insight ?avg_previous_staleness_ms ?staleness_
 let make_metadata_cache_statistics ?table_metadata_cache_usage () : metadata_cache_statistics = { table_metadata_cache_usage }
 
 let make_ml_statistics ?hparam_trials ?iteration_results ?max_iterations ?model_type ?training_type () : ml_statistics = { hparam_trials; iteration_results; max_iterations; model_type; training_type }
+
+let make_modality_token_count ?modality ?token_count () : modality_token_count = { modality; token_count }
 
 let make_model ?best_trial_id ?creation_time ?default_trial_id ?description ?encryption_configuration ?etag ?expiration_time ?feature_columns ?friendly_name ?hparam_search_spaces ?hparam_trials ?label_columns ?labels ?last_modified_time ?location ?model_reference ?model_type ?optimal_trial_ids ?remote_model_info ?training_runs ?transform_columns () : model = { best_trial_id; creation_time; default_trial_id; description; encryption_configuration; etag; expiration_time; feature_columns; friendly_name; hparam_search_spaces; hparam_trials; label_columns; labels; last_modified_time; location; model_reference; model_type; optimal_trial_ids; remote_model_info; training_runs; transform_columns }
 

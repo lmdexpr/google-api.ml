@@ -1,6 +1,6 @@
-(* Generated from the Discovery document of run v2 (revision 20261201). Do not edit. *)
+(* Generated from the Discovery document of run v2 (revision 20261204). Do not edit. *)
 
-(** Cloud Run Admin API (run v2, revision 20261201).
+(** Cloud Run Admin API (run v2, revision 20261204).
 
     Deploy and manage user provided container images that scale automatically based on incoming requests. The Cloud Run Admin API v1 follows the Knative Serving API specification, while v2 is aligned with Google Cloud AIP-based API standards, as described in https://google.aip.dev/.
 
@@ -1004,6 +1004,7 @@ and google_devtools_cloudbuild_v1_build_options = {
   log_streaming_option : [ `Stream_default | `Stream_on | `Stream_off | `Unrecognized of string ] option;  (** Option to define build log streaming behavior to Cloud Storage. *)
   logging : [ `Logging_unspecified | `Legacy | `Gcs_only | `Stackdriver_only | `Cloud_logging_only | `None | `Unrecognized of string ] option;  (** Option to specify the logging mode, which determines if and where build logs are stored. *)
   machine_type : [ `Unspecified | `N1_highcpu_8 | `N1_highcpu_32 | `E2_highcpu_8 | `E2_highcpu_32 | `E2_medium | `E2_standard_2 | `Unrecognized of string ] option;  (** Compute Engine machine type on which to run the build. *)
+  metrics : google_devtools_cloudbuild_v1_metrics option;  (** Optional. Custom build metrics configuration. *)
   pool : google_devtools_cloudbuild_v1_pool_option option;  (** Optional. Specification for execution on a `WorkerPool`. See \[running builds in a private pool\](https://cloud.google.com/build/docs/private-pools/run-builds-in-private-pool) for more information. *)
   pubsub_topic : string option;  (** Optional. Option to specify the Pub/Sub topic to receive build status updates. *)
   ranked_machine_series : [ `Machine_series_unspecified | `Machine_series_e | `Machine_series_n | `Machine_series_c | `Unrecognized of string ] list option;  (** Optional. Deprecated: Use PrivatePoolV1Config.WorkerConfig.ranked_machine_series instead. This field has no effect. *)
@@ -1170,6 +1171,11 @@ and google_devtools_cloudbuild_v1_maven_artifact = {
   path : string option;  (** Optional. Path to an artifact in the build's workspace to be uploaded to Artifact Registry. This can be either an absolute path, e.g. /workspace/my-app/target/my-app-1.0.SNAPSHOT.jar or a relative path from /workspace, e.g. my-app/target/my-app-1.0.SNAPSHOT.jar. *)
   repository : string option;  (** Artifact Registry repository, in the form 'https://$REGION-maven.pkg.dev/$PROJECT/$REPOSITORY' Artifact in the workspace specified by path will be uploaded to Artifact Registry with this location as a prefix. *)
   version : string option;  (** Maven `version` value used when uploading the artifact to Artifact Registry. *)
+}
+
+(** Configuration for custom build metrics. *)
+and google_devtools_cloudbuild_v1_metrics = {
+  sampling_interval : string option;  (** Optional. Configures the rate at which metrics are sampled during a build. Valid values are between 5s to 60s. *)
 }
 
 (** Npm package to upload to Artifact Registry upon successful completion of all build steps. *)
@@ -2725,6 +2731,7 @@ val make_google_devtools_cloudbuild_v1_build_options :
   ?log_streaming_option:[ `Stream_default | `Stream_on | `Stream_off | `Unrecognized of string ] ->
   ?logging:[ `Logging_unspecified | `Legacy | `Gcs_only | `Stackdriver_only | `Cloud_logging_only | `None | `Unrecognized of string ] ->
   ?machine_type:[ `Unspecified | `N1_highcpu_8 | `N1_highcpu_32 | `E2_highcpu_8 | `E2_highcpu_32 | `E2_medium | `E2_standard_2 | `Unrecognized of string ] ->
+  ?metrics:google_devtools_cloudbuild_v1_metrics ->
   ?pool:google_devtools_cloudbuild_v1_pool_option ->
   ?pubsub_topic:string ->
   ?ranked_machine_series:[ `Machine_series_unspecified | `Machine_series_e | `Machine_series_n | `Machine_series_c | `Unrecognized of string ] list ->
@@ -2953,6 +2960,14 @@ val make_google_devtools_cloudbuild_v1_maven_artifact :
   ?version:string ->
   unit ->
   google_devtools_cloudbuild_v1_maven_artifact
+
+val google_devtools_cloudbuild_v1_metrics_of_yojson : Yojson.Safe.t -> google_devtools_cloudbuild_v1_metrics
+val yojson_of_google_devtools_cloudbuild_v1_metrics : google_devtools_cloudbuild_v1_metrics -> Yojson.Safe.t
+
+val make_google_devtools_cloudbuild_v1_metrics :
+  ?sampling_interval:string ->
+  unit ->
+  google_devtools_cloudbuild_v1_metrics
 
 val google_devtools_cloudbuild_v1_npm_package_of_yojson : Yojson.Safe.t -> google_devtools_cloudbuild_v1_npm_package
 val yojson_of_google_devtools_cloudbuild_v1_npm_package : google_devtools_cloudbuild_v1_npm_package -> Yojson.Safe.t

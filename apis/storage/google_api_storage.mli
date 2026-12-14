@@ -1,6 +1,6 @@
-(* Generated from the Discovery document of storage v1 (revision 20261117). Do not edit. *)
+(* Generated from the Discovery document of storage v1 (revision 20261207). Do not edit. *)
 
-(** Cloud Storage JSON API (storage v1, revision 20261117).
+(** Cloud Storage JSON API (storage v1, revision 20261207).
 
     Stores and retrieves potentially large, immutable data objects.
 

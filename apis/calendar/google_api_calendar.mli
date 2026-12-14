@@ -1,6 +1,6 @@
-(* Generated from the Discovery document of calendar v3 (revision 20261202). Do not edit. *)
+(* Generated from the Discovery document of calendar v3 (revision 20261209). Do not edit. *)
 
-(** Calendar API (calendar v3, revision 20261202).
+(** Calendar API (calendar v3, revision 20261209).
 
     Manipulates events and other calendar data.
 
@@ -1528,7 +1528,7 @@ module Events : sig
       - [send_notifications]: Deprecated. Please use sendUpdates instead.
 
       Whether to send notifications about the deletion of the event. Note that some emails might still be sent even if you set the value to false. The default is false.
-      - [send_updates]: Guests who should receive notifications about the deletion of the event. *)
+      - [send_updates]: Guests who should receive notifications about the deletion of the event. The default is externalOnly. *)
 
   val get :
     calendar_id:string ->
@@ -1588,7 +1588,7 @@ module Events : sig
       - [send_notifications]: Deprecated. Please use sendUpdates instead.
 
       Whether to send notifications about the creation of the new event. Note that some emails might still be sent even if you set the value to false. The default is false.
-      - [send_updates]: Whether to send notifications about the creation of the new event. Note that some emails might still be sent. The default is false.
+      - [send_updates]: Guests who should receive notifications about the creation of the new event. The default is externalOnly.
       - [supports_attachments]: Whether API client performing operation supports event attachments. Optional. The default is False. *)
 
   val instances :
@@ -1711,7 +1711,7 @@ module Events : sig
       - [send_notifications]: Deprecated. Please use sendUpdates instead.
 
       Whether to send notifications about the change of the event's organizer. Note that some emails might still be sent even if you set the value to false. The default is false.
-      - [send_updates]: Guests who should receive notifications about the change of the event's organizer. *)
+      - [send_updates]: Guests who should receive notifications about the change of the event's organizer. The default is externalOnly. *)
 
   val patch :
     calendar_id:string ->
@@ -1739,7 +1739,7 @@ module Events : sig
       - [send_notifications]: Deprecated. Please use sendUpdates instead.
 
       Whether to send notifications about the event update (for example, description changes, etc.). Note that some emails might still be sent even if you set the value to false. The default is false.
-      - [send_updates]: Guests who should receive notifications about the event update (for example, title changes, etc.).
+      - [send_updates]: Guests who should receive notifications about the event update (for example, title changes, etc.). The default is externalOnly.
       - [supports_attachments]: Whether API client performing operation supports event attachments. Optional. The default is False. *)
 
   val quick_add :
@@ -1758,7 +1758,7 @@ module Events : sig
       - [send_notifications]: Deprecated. Please use sendUpdates instead.
 
       Whether to send notifications about the creation of the event. Note that some emails might still be sent even if you set the value to false. The default is false.
-      - [send_updates]: Guests who should receive notifications about the creation of the new event. *)
+      - [send_updates]: Guests who should receive notifications about the creation of the new event. The default is externalOnly. *)
 
   val update :
     calendar_id:string ->
@@ -1786,7 +1786,7 @@ module Events : sig
       - [send_notifications]: Deprecated. Please use sendUpdates instead.
 
       Whether to send notifications about the event update (for example, description changes, etc.). Note that some emails might still be sent even if you set the value to false. The default is false.
-      - [send_updates]: Guests who should receive notifications about the event update (for example, title changes, etc.).
+      - [send_updates]: Guests who should receive notifications about the event update (for example, title changes, etc.). The default is externalOnly.
       - [supports_attachments]: Whether API client performing operation supports event attachments. Optional. The default is False. *)
 
   val watch :
