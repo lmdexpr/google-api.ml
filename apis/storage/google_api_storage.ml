@@ -1,4 +1,4 @@
-(* Generated from the Discovery document of storage v1 (revision 20261207). Do not edit. *)
+(* Generated from the Discovery document of storage v1 (revision 20261215). Do not edit. *)
 
 [@@@alert "-internal"]
 

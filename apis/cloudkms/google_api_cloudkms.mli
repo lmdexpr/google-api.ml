@@ -1,6 +1,6 @@
-(* Generated from the Discovery document of cloudkms v1 (revision 20261207). Do not edit. *)
+(* Generated from the Discovery document of cloudkms v1 (revision 20261210). Do not edit. *)
 
-(** Cloud Key Management Service (KMS) API (cloudkms v1, revision 20261207).
+(** Cloud Key Management Service (KMS) API (cloudkms v1, revision 20261210).
 
     Manages keys and performs cryptographic operations in a central cloud service, for direct use by other cloud resources and applications.
 
@@ -126,7 +126,7 @@ and crypto_key = {
   import_only : bool option;  (** Immutable. Whether this key may contain imported versions only. *)
   key_access_justifications_policy : key_access_justifications_policy option;  (** Optional. The policy used for Key Access Justifications Policy Enforcement. If this field is present and this key is enrolled in Key Access Justifications Policy Enforcement, the policy will be evaluated in encrypt, decrypt, and sign operations, and the operation will fail if rejected by the policy. The policy is defined by specifying zero or more allowed justification codes. https://cloud.google.com/assured-workloads/key-access-justifications/docs/justification-codes By default, this field is absent, and all justification codes are allowed. If the `key_access_justifications_policy.allowed_access_reasons` is empty (zero allowed justification code), all encrypt, decrypt, and sign operations will fail. *)
   labels : (string * string) list option;  (** Labels with user-defined metadata. For more information, see \[Labeling Keys\](https://cloud.google.com/kms/docs/labeling-keys). *)
-  name : string option;  (** Output only. The resource name for this CryptoKey in the format `projects/*/locations/*/keyRings/*/cryptoKeys/*`. *)
+  name : string option;  (** Identifier. The resource name for this CryptoKey in the format `projects/*/locations/*/keyRings/*/cryptoKeys/*`. *)
   next_rotation_time : string option;  (** At next_rotation_time, the Key Management Service will automatically: 1. Create a new version of this CryptoKey. 2. Mark the new version as primary. Key rotations performed manually via CreateCryptoKeyVersion and UpdateCryptoKeyPrimaryVersion do not affect next_rotation_time. Keys with purpose ENCRYPT_DECRYPT support automatic rotation. For other keys, this field must be omitted. *)
   primary : crypto_key_version option;  (** Output only. A copy of the 'primary' CryptoKeyVersion that will be used by Encrypt when this CryptoKey is given in EncryptRequest.name. The CryptoKey's primary version can be updated via UpdateCryptoKeyPrimaryVersion. Keys with purpose ENCRYPT_DECRYPT may have a primary. For other keys, this field will be omitted. *)
   purpose : [ `Crypto_key_purpose_unspecified | `Encrypt_decrypt | `Asymmetric_sign | `Asymmetric_decrypt | `Raw_encrypt_decrypt | `Mac | `Key_encapsulation | `Aes_wrapping | `Unrecognized of string ] option;  (** Immutable. The immutable purpose of this CryptoKey. *)
@@ -149,7 +149,7 @@ and crypto_key_version = {
   import_failure_reason : string option;  (** Output only. The root cause of the most recent import failure. Only present if state is IMPORT_FAILED. *)
   import_job : string option;  (** Output only. The name of the ImportJob used in the most recent import of this CryptoKeyVersion. Only present if the underlying key material was imported. *)
   import_time : string option;  (** Output only. The time at which this CryptoKeyVersion's key material was most recently imported. *)
-  name : string option;  (** Output only. The resource name for this CryptoKeyVersion in the format `projects/*/locations/*/keyRings/*/cryptoKeys/*/cryptoKeyVersions/*`. *)
+  name : string option;  (** Identifier. The resource name for this CryptoKeyVersion in the format `projects/*/locations/*/keyRings/*/cryptoKeys/*/cryptoKeyVersions/*`. *)
   protection_level : [ `Protection_level_unspecified | `Software | `Hsm | `External | `External_vpc | `Hsm_single_tenant | `Unrecognized of string ] option;  (** Output only. The ProtectionLevel describing how crypto operations are performed with this CryptoKeyVersion. *)
   reimport_eligible : bool option;  (** Output only. Whether or not this key version is eligible for reimport, by being specified as a target in ImportCryptoKeyVersionRequest.crypto_key_version. *)
   state : [ `Crypto_key_version_state_unspecified | `Pending_generation | `Enabled | `Disabled | `Destroyed | `Destroy_scheduled | `Pending_import | `Import_failed | `Generation_failed | `Pending_external_destruction | `External_destruction_failed | `Unrecognized of string ] option;  (** The current state of the CryptoKeyVersion. *)
@@ -213,7 +213,7 @@ and disable_single_tenant_hsm_instance = Yojson.Safe.t
 (** An EkmConfig is a singleton resource that represents configuration parameters that apply to all CryptoKeys and CryptoKeyVersions with a ProtectionLevel of EXTERNAL_VPC in a given project and location. *)
 and ekm_config = {
   default_ekm_connection : string option;  (** Optional. Resource name of the default EkmConnection. Setting this field to the empty string removes the default. *)
-  name : string option;  (** Output only. The resource name for the EkmConfig in the format `projects/*/locations/*/ekmConfig`. *)
+  name : string option;  (** Identifier. The resource name for the EkmConfig in the format `projects/*/locations/*/ekmConfig`. *)
 }
 
 (** An EkmConnection represents an individual EKM connection. It can be used for creating CryptoKeys and CryptoKeyVersions with a ProtectionLevel of EXTERNAL_VPC, as well as performing cryptographic operations using keys created within the EkmConnection. *)
@@ -222,7 +222,7 @@ and ekm_connection = {
   crypto_space_path : string option;  (** Optional. Identifies the EKM Crypto Space that this EkmConnection maps to. Note: This field is required if KeyManagementMode is CLOUD_KMS. *)
   etag : string option;  (** Optional. Etag of the currently stored EkmConnection. *)
   key_management_mode : [ `Key_management_mode_unspecified | `Manual | `Cloud_kms | `Unrecognized of string ] option;  (** Optional. Describes who can perform control plane operations on the EKM. If unset, this defaults to MANUAL. *)
-  name : string option;  (** Output only. The resource name for the EkmConnection in the format `projects/*/locations/*/ekmConnections/*`. *)
+  name : string option;  (** Identifier. The resource name for the EkmConnection in the format `projects/*/locations/*/ekmConnections/*`. *)
   service_resolvers : service_resolver list option;  (** Optional. A list of ServiceResolvers where the EKM can be reached. There should be one ServiceResolver per EKM replica. Currently, only a single ServiceResolver is supported. *)
 }
 
@@ -292,7 +292,7 @@ and import_crypto_key_version_request = {
   crypto_key_version : string option;  (** Optional. The optional name of an existing CryptoKeyVersion to target for an import operation. If this field is not present, a new CryptoKeyVersion containing the supplied key material is created. If this field is present, the supplied key material is imported into the existing CryptoKeyVersion. To import into an existing CryptoKeyVersion, the CryptoKeyVersion must be a child of ImportCryptoKeyVersionRequest.parent, have been previously created via ImportCryptoKeyVersion, and be in DESTROYED or IMPORT_FAILED state. The key material and algorithm must match the previous CryptoKeyVersion exactly if the CryptoKeyVersion has ever contained key material. *)
   import_job : string option;  (** Required. The name of the ImportJob that was used to wrap this key material. *)
   rsa_aes_wrapped_key : string option;  (** Optional. This field has the same meaning as wrapped_key. Prefer to use that field in new work. Either that field or this field (but not both) must be specified. *)
-  trusted_wrapping_enabled : bool option;  (** Optional. Whether trusted wrapping will be enabled on the imported \[CryptoKeyVersion\]. This field is only supported for keys with CryptoKeyVersionTemplate.protection_level HSM_SINGLE_TENANT. This field is supported for all CryptoKeyPurposes besides ENCRYPT_DECRYPT. *)
+  trusted_wrapping_enabled : bool option;  (** Optional. Whether trusted wrapping will be enabled on the imported CryptoKeyVersion. This field is only supported for keys with CryptoKeyVersionTemplate.protection_level HSM_SINGLE_TENANT. This field is supported for all CryptoKeyPurposes besides ENCRYPT_DECRYPT. *)
   wrapped_key : string option;  (** Optional. The wrapped key material to import. Before wrapping, key material must be formatted. If importing symmetric key material, the expected key material format is plain bytes. If importing asymmetric key material, the expected key material format is PKCS#8-encoded DER (the PrivateKeyInfo structure from RFC 5208). When wrapping with import methods (RSA_OAEP_3072_SHA1_AES_256 or RSA_OAEP_4096_SHA1_AES_256 or RSA_OAEP_3072_SHA256_AES_256 or RSA_OAEP_4096_SHA256_AES_256), this field must contain the concatenation of: 1. An ephemeral AES-256 wrapping key wrapped with the public_key using RSAES-OAEP with SHA-1/SHA-256, MGF1 with SHA-1/SHA-256, and an empty label. 2. The formatted key to be imported, wrapped with the ephemeral AES-256 key using AES-KWP (RFC 5649). This format is the same as the format produced by PKCS#11 mechanism CKM_RSA_AES_KEY_WRAP. When wrapping with import methods (RSA_OAEP_3072_SHA256 or RSA_OAEP_4096_SHA256), this field must contain the formatted key to be imported, wrapped with the public_key using RSAES-OAEP with SHA-256, MGF1 with SHA-256, and an empty label. *)
 }
 
@@ -305,7 +305,7 @@ and import_job = {
   expire_time : string option;  (** Output only. The time at which this ImportJob is scheduled for expiration and can no longer be used to import key material. *)
   generate_time : string option;  (** Output only. The time this ImportJob's key material was generated. *)
   import_method : [ `Import_method_unspecified | `Rsa_oaep_3072_sha1_aes_256 | `Rsa_oaep_4096_sha1_aes_256 | `Rsa_oaep_3072_sha256_aes_256 | `Rsa_oaep_4096_sha256_aes_256 | `Rsa_oaep_3072_sha256 | `Rsa_oaep_4096_sha256 | `Hpke_kem_ml_kem_768_hkdf_sha256_aes_256_gcm | `Hpke_kem_ml_kem_1024_hkdf_sha256_aes_256_gcm | `Hpke_kem_xwing_hkdf_sha256_aes_256_gcm | `Unrecognized of string ] option;  (** Required. Immutable. The wrapping method to be used for incoming key material. *)
-  name : string option;  (** Output only. The resource name for this ImportJob in the format `projects/*/locations/*/keyRings/*/importJobs/*`. *)
+  name : string option;  (** Identifier. The resource name for this ImportJob in the format `projects/*/locations/*/keyRings/*/importJobs/*`. *)
   protection_level : [ `Protection_level_unspecified | `Software | `Hsm | `External | `External_vpc | `Hsm_single_tenant | `Unrecognized of string ] option;  (** Required. Immutable. The protection level of the ImportJob. This must match the protection_level of the version_template on the CryptoKey you attempt to import into. *)
   public_key : wrapping_public_key option;  (** Output only. The public key with which to wrap key material prior to import. Only returned if state is ACTIVE. *)
   public_key_format : [ `Public_key_format_unspecified | `Pem | `Der | `Nist_pqc | `Xwing_raw_bytes | `Unrecognized of string ] option;  (** Output only. Specifies the WrappingPublicKey format provided by the customer in the KeyManagementService.GetImportJob request. *)
@@ -355,7 +355,7 @@ and key_operation_attestation = {
 (** A KeyRing is a toplevel logical grouping of CryptoKeys. *)
 and key_ring = {
   create_time : string option;  (** Output only. The time at which this KeyRing was created. *)
-  name : string option;  (** Output only. The resource name for the KeyRing in the format `projects/*/locations/*/keyRings/*`. *)
+  name : string option;  (** Identifier. The resource name for the KeyRing in the format `projects/*/locations/*/keyRings/*`. *)
 }
 
 (** Response message for KeyManagementService.ListCryptoKeyVersions. *)
@@ -1706,7 +1706,7 @@ module Folders : sig
     name:string ->
     unit ->
     key_access_justifications_policy_config Google_api.Call.t
-  (** Gets the KeyAccessJustificationsPolicyConfig for a given organization, folder, or project.
+  (** Gets the KeyAccessJustificationsPolicyConfig for a given organization, folder, or project. # IAM Permissions Authorization requires the following IAM permission on the specified resource `name`: - `cloudkms.kajPolicyConfigs.get`
 
       [GET v1/{+name}]
 
@@ -1741,7 +1741,7 @@ module Folders : sig
     ?update_mask:string ->
     unit ->
     key_access_justifications_policy_config Google_api.Call.t
-  (** Updates the KeyAccessJustificationsPolicyConfig for a given organization, folder, or project.
+  (** Updates the KeyAccessJustificationsPolicyConfig for a given organization, folder, or project. # IAM Permissions Authorization requires the following IAM permission on the specified resource `key_access_justifications_policy_config.name`: - `cloudkms.kajPolicyConfigs.update`
 
       [PATCH v1/{+name}]
 
@@ -1754,7 +1754,7 @@ module Organizations : sig
     name:string ->
     unit ->
     key_access_justifications_policy_config Google_api.Call.t
-  (** Gets the KeyAccessJustificationsPolicyConfig for a given organization, folder, or project.
+  (** Gets the KeyAccessJustificationsPolicyConfig for a given organization, folder, or project. # IAM Permissions Authorization requires the following IAM permission on the specified resource `name`: - `cloudkms.kajPolicyConfigs.get`
 
       [GET v1/{+name}]
 
@@ -1766,7 +1766,7 @@ module Organizations : sig
     ?update_mask:string ->
     unit ->
     key_access_justifications_policy_config Google_api.Call.t
-  (** Updates the KeyAccessJustificationsPolicyConfig for a given organization, folder, or project.
+  (** Updates the KeyAccessJustificationsPolicyConfig for a given organization, folder, or project. # IAM Permissions Authorization requires the following IAM permission on the specified resource `key_access_justifications_policy_config.name`: - `cloudkms.kajPolicyConfigs.update`
 
       [PATCH v1/{+name}]
 
@@ -1789,7 +1789,7 @@ module Projects : sig
     name:string ->
     unit ->
     key_access_justifications_policy_config Google_api.Call.t
-  (** Gets the KeyAccessJustificationsPolicyConfig for a given organization, folder, or project.
+  (** Gets the KeyAccessJustificationsPolicyConfig for a given organization, folder, or project. # IAM Permissions Authorization requires the following IAM permission on the specified resource `name`: - `cloudkms.kajPolicyConfigs.get`
 
       [GET v1/{+name}]
 
@@ -1809,7 +1809,7 @@ module Projects : sig
     project:string ->
     unit ->
     show_effective_key_access_justifications_enrollment_config_response Google_api.Call.t
-  (** Returns the KeyAccessJustificationsEnrollmentConfig of the resource closest to the given project in hierarchy.
+  (** Returns the KeyAccessJustificationsEnrollmentConfig of the resource closest to the given project in hierarchy. # IAM Permissions Authorization requires the following IAM permission on the specified resource `project`: - `cloudkms.projects.showEffectiveKajEnrollmentConfig`
 
       [GET v1/{+project}:showEffectiveKeyAccessJustificationsEnrollmentConfig]
 
@@ -1819,7 +1819,7 @@ module Projects : sig
     project:string ->
     unit ->
     show_effective_key_access_justifications_policy_config_response Google_api.Call.t
-  (** Returns the KeyAccessJustificationsPolicyConfig of the resource closest to the given project in hierarchy.
+  (** Returns the KeyAccessJustificationsPolicyConfig of the resource closest to the given project in hierarchy. # IAM Permissions Authorization requires the following IAM permission on the specified resource `project`: - `cloudkms.projects.showEffectiveKajPolicyConfig`
 
       [GET v1/{+project}:showEffectiveKeyAccessJustificationsPolicyConfig]
 
@@ -1844,7 +1844,7 @@ module Projects : sig
     ?update_mask:string ->
     unit ->
     key_access_justifications_policy_config Google_api.Call.t
-  (** Updates the KeyAccessJustificationsPolicyConfig for a given organization, folder, or project.
+  (** Updates the KeyAccessJustificationsPolicyConfig for a given organization, folder, or project. # IAM Permissions Authorization requires the following IAM permission on the specified resource `key_access_justifications_policy_config.name`: - `cloudkms.kajPolicyConfigs.update`
 
       [PATCH v1/{+name}]
 
@@ -1857,7 +1857,7 @@ module Projects : sig
       body:generate_random_bytes_request ->
       unit ->
       generate_random_bytes_response Google_api.Call.t
-    (** Generate random bytes using the Cloud KMS randomness source in the provided location.
+    (** Generate random bytes using the Cloud KMS randomness source in the provided location. # IAM Permissions Authorization requires the following IAM permission on the specified resource `location`: - `cloudkms.locations.generateRandomBytes`
 
         [POST v1/{+location}:generateRandomBytes]
 
@@ -1907,11 +1907,11 @@ module Projects : sig
       ?update_mask:string ->
       unit ->
       ekm_config Google_api.Call.t
-    (** Updates the EkmConfig singleton resource for a given project and location.
+    (** Updates the EkmConfig singleton resource for a given project and location. # IAM Permissions Authorization requires the following IAM permission on the specified resource `ekm_config.name`: - `cloudkms.ekmConfigs.update`
 
         [PATCH v1/{+name}]
 
-        - [name]: Output only. The resource name for the EkmConfig in the format `projects/*/locations/*/ekmConfig`.
+        - [name]: Identifier. The resource name for the EkmConfig in the format `projects/*/locations/*/ekmConfig`.
         - [update_mask]: Required. List of fields to be updated in this request. *)
 
     module Ekm_config : sig
@@ -1920,7 +1920,7 @@ module Projects : sig
         ?options_requested_policy_version:int ->
         unit ->
         policy Google_api.Call.t
-      (** Gets the access control policy for a resource. Returns an empty policy if the resource exists and does not have a policy set.
+      (** Gets the access control policy for a resource. Returns an empty policy if the resource exists and does not have a policy set. # IAM Permissions Authorization requires the following IAM permission on the specified `resource`, depending on the resource type: - `cloudkms.keyRings.getIamPolicy` (for a `KeyRing`) - `cloudkms.cryptoKeys.getIamPolicy` (for a `CryptoKey`) - `cloudkms.importJobs.getIamPolicy` (for an `ImportJob`) - `cloudkms.ekmConfigs.getIamPolicy` (for an `EkmConfig`) - `cloudkms.ekmConnections.getIamPolicy` (for an `EkmConnection`)
 
           [GET v1/{+resource}:getIamPolicy]
 
@@ -1932,7 +1932,7 @@ module Projects : sig
         body:set_iam_policy_request ->
         unit ->
         policy Google_api.Call.t
-      (** Sets the access control policy on the specified resource. Replaces any existing policy. Can return `NOT_FOUND`, `INVALID_ARGUMENT`, and `PERMISSION_DENIED` errors.
+      (** Sets the access control policy on the specified resource. Replaces any existing policy. Can return `NOT_FOUND`, `INVALID_ARGUMENT`, and `PERMISSION_DENIED` errors. # IAM Permissions Authorization requires the following IAM permission on the specified `resource`, depending on the resource type: - `cloudkms.keyRings.setIamPolicy` (for a `KeyRing`) - `cloudkms.cryptoKeys.setIamPolicy` (for a `CryptoKey`) - `cloudkms.importJobs.setIamPolicy` (for an `ImportJob`) - `cloudkms.ekmConfigs.setIamPolicy` (for an `EkmConfig`) - `cloudkms.ekmConnections.setIamPolicy` (for an `EkmConnection`)
 
           [POST v1/{+resource}:setIamPolicy]
 
@@ -1943,7 +1943,7 @@ module Projects : sig
         body:test_iam_permissions_request ->
         unit ->
         test_iam_permissions_response Google_api.Call.t
-      (** Returns permissions that a caller has on the specified resource. If the resource does not exist, this will return an empty set of permissions, not a `NOT_FOUND` error. Note: This operation is designed to be used for building permission-aware UIs and command-line tools, not for authorization checking. This operation may 'fail open' without warning.
+      (** Returns permissions that a caller has on the specified resource. If the resource does not exist, this will return an empty set of permissions, not a `NOT_FOUND` error. Note: This operation is designed to be used for building permission-aware UIs and command-line tools, not for authorization checking. This operation may 'fail open' without warning. # IAM Permissions Calling this method does not require any IAM permissions on `resource`. The response returns the subset of the requested `permissions` that the caller has on `resource`.
 
           [POST v1/{+resource}:testIamPermissions]
 
@@ -1979,7 +1979,7 @@ module Projects : sig
         ?options_requested_policy_version:int ->
         unit ->
         policy Google_api.Call.t
-      (** Gets the access control policy for a resource. Returns an empty policy if the resource exists and does not have a policy set.
+      (** Gets the access control policy for a resource. Returns an empty policy if the resource exists and does not have a policy set. # IAM Permissions Authorization requires the following IAM permission on the specified `resource`, depending on the resource type: - `cloudkms.keyRings.getIamPolicy` (for a `KeyRing`) - `cloudkms.cryptoKeys.getIamPolicy` (for a `CryptoKey`) - `cloudkms.importJobs.getIamPolicy` (for an `ImportJob`) - `cloudkms.ekmConfigs.getIamPolicy` (for an `EkmConfig`) - `cloudkms.ekmConnections.getIamPolicy` (for an `EkmConnection`)
 
           [GET v1/{+resource}:getIamPolicy]
 
@@ -2010,11 +2010,11 @@ module Projects : sig
         ?update_mask:string ->
         unit ->
         ekm_connection Google_api.Call.t
-      (** Updates an EkmConnection's metadata.
+      (** Updates an EkmConnection's metadata. # IAM Permissions Authorization requires the following IAM permission on the specified resource `ekm_connection.name`: - `cloudkms.ekmConnections.update`
 
           [PATCH v1/{+name}]
 
-          - [name]: Output only. The resource name for the EkmConnection in the format `projects/*/locations/*/ekmConnections/*`.
+          - [name]: Identifier. The resource name for the EkmConnection in the format `projects/*/locations/*/ekmConnections/*`.
           - [update_mask]: Required. List of fields to be updated in this request. *)
 
       val set_iam_policy :
@@ -2022,7 +2022,7 @@ module Projects : sig
         body:set_iam_policy_request ->
         unit ->
         policy Google_api.Call.t
-      (** Sets the access control policy on the specified resource. Replaces any existing policy. Can return `NOT_FOUND`, `INVALID_ARGUMENT`, and `PERMISSION_DENIED` errors.
+      (** Sets the access control policy on the specified resource. Replaces any existing policy. Can return `NOT_FOUND`, `INVALID_ARGUMENT`, and `PERMISSION_DENIED` errors. # IAM Permissions Authorization requires the following IAM permission on the specified `resource`, depending on the resource type: - `cloudkms.keyRings.setIamPolicy` (for a `KeyRing`) - `cloudkms.cryptoKeys.setIamPolicy` (for a `CryptoKey`) - `cloudkms.importJobs.setIamPolicy` (for an `ImportJob`) - `cloudkms.ekmConfigs.setIamPolicy` (for an `EkmConfig`) - `cloudkms.ekmConnections.setIamPolicy` (for an `EkmConnection`)
 
           [POST v1/{+resource}:setIamPolicy]
 
@@ -2033,7 +2033,7 @@ module Projects : sig
         body:test_iam_permissions_request ->
         unit ->
         test_iam_permissions_response Google_api.Call.t
-      (** Returns permissions that a caller has on the specified resource. If the resource does not exist, this will return an empty set of permissions, not a `NOT_FOUND` error. Note: This operation is designed to be used for building permission-aware UIs and command-line tools, not for authorization checking. This operation may 'fail open' without warning.
+      (** Returns permissions that a caller has on the specified resource. If the resource does not exist, this will return an empty set of permissions, not a `NOT_FOUND` error. Note: This operation is designed to be used for building permission-aware UIs and command-line tools, not for authorization checking. This operation may 'fail open' without warning. # IAM Permissions Calling this method does not require any IAM permissions on `resource`. The response returns the subset of the requested `permissions` that the caller has on `resource`.
 
           [POST v1/{+resource}:testIamPermissions]
 
@@ -2130,7 +2130,7 @@ module Projects : sig
         ?options_requested_policy_version:int ->
         unit ->
         policy Google_api.Call.t
-      (** Gets the access control policy for a resource. Returns an empty policy if the resource exists and does not have a policy set.
+      (** Gets the access control policy for a resource. Returns an empty policy if the resource exists and does not have a policy set. # IAM Permissions Authorization requires the following IAM permission on the specified `resource`, depending on the resource type: - `cloudkms.keyRings.getIamPolicy` (for a `KeyRing`) - `cloudkms.cryptoKeys.getIamPolicy` (for a `CryptoKey`) - `cloudkms.importJobs.getIamPolicy` (for an `ImportJob`) - `cloudkms.ekmConfigs.getIamPolicy` (for an `EkmConfig`) - `cloudkms.ekmConnections.getIamPolicy` (for an `EkmConnection`)
 
           [GET v1/{+resource}:getIamPolicy]
 
@@ -2160,7 +2160,7 @@ module Projects : sig
         body:set_iam_policy_request ->
         unit ->
         policy Google_api.Call.t
-      (** Sets the access control policy on the specified resource. Replaces any existing policy. Can return `NOT_FOUND`, `INVALID_ARGUMENT`, and `PERMISSION_DENIED` errors.
+      (** Sets the access control policy on the specified resource. Replaces any existing policy. Can return `NOT_FOUND`, `INVALID_ARGUMENT`, and `PERMISSION_DENIED` errors. # IAM Permissions Authorization requires the following IAM permission on the specified `resource`, depending on the resource type: - `cloudkms.keyRings.setIamPolicy` (for a `KeyRing`) - `cloudkms.cryptoKeys.setIamPolicy` (for a `CryptoKey`) - `cloudkms.importJobs.setIamPolicy` (for an `ImportJob`) - `cloudkms.ekmConfigs.setIamPolicy` (for an `EkmConfig`) - `cloudkms.ekmConnections.setIamPolicy` (for an `EkmConnection`)
 
           [POST v1/{+resource}:setIamPolicy]
 
@@ -2171,7 +2171,7 @@ module Projects : sig
         body:test_iam_permissions_request ->
         unit ->
         test_iam_permissions_response Google_api.Call.t
-      (** Returns permissions that a caller has on the specified resource. If the resource does not exist, this will return an empty set of permissions, not a `NOT_FOUND` error. Note: This operation is designed to be used for building permission-aware UIs and command-line tools, not for authorization checking. This operation may 'fail open' without warning.
+      (** Returns permissions that a caller has on the specified resource. If the resource does not exist, this will return an empty set of permissions, not a `NOT_FOUND` error. Note: This operation is designed to be used for building permission-aware UIs and command-line tools, not for authorization checking. This operation may 'fail open' without warning. # IAM Permissions Calling this method does not require any IAM permissions on `resource`. The response returns the subset of the requested `permissions` that the caller has on `resource`.
 
           [POST v1/{+resource}:testIamPermissions]
 
@@ -2186,7 +2186,7 @@ module Projects : sig
           ?trusted_wrapping_enabled:bool ->
           unit ->
           crypto_key Google_api.Call.t
-        (** Create a new CryptoKey within a KeyRing. CryptoKey.purpose and CryptoKey.version_template.algorithm are required.
+        (** Create a new CryptoKey within a KeyRing. CryptoKey.purpose and CryptoKey.version_template.algorithm are required. # IAM Permissions Authorization requires the following IAM permission on the specified resource `parent`: - `cloudkms.cryptoKeys.create` Some key configurations require the following additional permissions: - `cloudkms.ekmConnections.use` on the `EkmConnection` specified in crypto_key_backend when protection_level is `EXTERNAL_VPC` and crypto_key_backend is set - `cloudkms.singleTenantHsmInstances.use` on the `SingleTenantHsmInstance` specified in crypto_key_backend when protection_level is `HSM_SINGLE_TENANT` - `cloudkms.cryptoKeyVersions.manageRawPKCS1Keys` on `parent` when algorithm is `RSA_SIGN_RAW_PKCS1_2048`, `RSA_SIGN_RAW_PKCS1_3072`, or `RSA_SIGN_RAW_PKCS1_4096` - `cloudkms.cryptoKeyVersions.manageRawAesCbcKeys` on `parent` when algorithm is `AES_128_CBC` or `AES_256_CBC` - `cloudkms.cryptoKeyVersions.manageRawAesCtrKeys` on `parent` when algorithm is `AES_128_CTR` or `AES_256_CTR`
 
             [POST v1/{+parent}/cryptoKeys]
 
@@ -2242,7 +2242,7 @@ module Projects : sig
           ?options_requested_policy_version:int ->
           unit ->
           policy Google_api.Call.t
-        (** Gets the access control policy for a resource. Returns an empty policy if the resource exists and does not have a policy set.
+        (** Gets the access control policy for a resource. Returns an empty policy if the resource exists and does not have a policy set. # IAM Permissions Authorization requires the following IAM permission on the specified `resource`, depending on the resource type: - `cloudkms.keyRings.getIamPolicy` (for a `KeyRing`) - `cloudkms.cryptoKeys.getIamPolicy` (for a `CryptoKey`) - `cloudkms.importJobs.getIamPolicy` (for an `ImportJob`) - `cloudkms.ekmConfigs.getIamPolicy` (for an `EkmConfig`) - `cloudkms.ekmConnections.getIamPolicy` (for an `EkmConnection`)
 
             [GET v1/{+resource}:getIamPolicy]
 
@@ -2275,11 +2275,11 @@ module Projects : sig
           ?update_mask:string ->
           unit ->
           crypto_key Google_api.Call.t
-        (** Update a CryptoKey.
+        (** Update a CryptoKey. # IAM Permissions Authorization requires the following IAM permission on the specified resource `crypto_key.name`: - `cloudkms.cryptoKeys.update` In addition, when updating algorithm, authorization requires: - `cloudkms.cryptoKeyVersions.manageRawPKCS1Keys` on `crypto_key.name` when setting algorithm to `RSA_SIGN_RAW_PKCS1_2048`, `RSA_SIGN_RAW_PKCS1_3072`, or `RSA_SIGN_RAW_PKCS1_4096` - `cloudkms.cryptoKeyVersions.manageRawAesCbcKeys` on `crypto_key.name` when setting algorithm to `AES_128_CBC` or `AES_256_CBC` - `cloudkms.cryptoKeyVersions.manageRawAesCtrKeys` on `crypto_key.name` when setting algorithm to `AES_128_CTR` or `AES_256_CTR`
 
             [PATCH v1/{+name}]
 
-            - [name]: Output only. The resource name for this CryptoKey in the format `projects/*/locations/*/keyRings/*/cryptoKeys/*`.
+            - [name]: Identifier. The resource name for this CryptoKey in the format `projects/*/locations/*/keyRings/*/cryptoKeys/*`.
             - [update_mask]: Required. List of fields to be updated in this request. *)
 
         val set_iam_policy :
@@ -2287,7 +2287,7 @@ module Projects : sig
           body:set_iam_policy_request ->
           unit ->
           policy Google_api.Call.t
-        (** Sets the access control policy on the specified resource. Replaces any existing policy. Can return `NOT_FOUND`, `INVALID_ARGUMENT`, and `PERMISSION_DENIED` errors.
+        (** Sets the access control policy on the specified resource. Replaces any existing policy. Can return `NOT_FOUND`, `INVALID_ARGUMENT`, and `PERMISSION_DENIED` errors. # IAM Permissions Authorization requires the following IAM permission on the specified `resource`, depending on the resource type: - `cloudkms.keyRings.setIamPolicy` (for a `KeyRing`) - `cloudkms.cryptoKeys.setIamPolicy` (for a `CryptoKey`) - `cloudkms.importJobs.setIamPolicy` (for an `ImportJob`) - `cloudkms.ekmConfigs.setIamPolicy` (for an `EkmConfig`) - `cloudkms.ekmConnections.setIamPolicy` (for an `EkmConnection`)
 
             [POST v1/{+resource}:setIamPolicy]
 
@@ -2298,7 +2298,7 @@ module Projects : sig
           body:test_iam_permissions_request ->
           unit ->
           test_iam_permissions_response Google_api.Call.t
-        (** Returns permissions that a caller has on the specified resource. If the resource does not exist, this will return an empty set of permissions, not a `NOT_FOUND` error. Note: This operation is designed to be used for building permission-aware UIs and command-line tools, not for authorization checking. This operation may 'fail open' without warning.
+        (** Returns permissions that a caller has on the specified resource. If the resource does not exist, this will return an empty set of permissions, not a `NOT_FOUND` error. Note: This operation is designed to be used for building permission-aware UIs and command-line tools, not for authorization checking. This operation may 'fail open' without warning. # IAM Permissions Calling this method does not require any IAM permissions on `resource`. The response returns the subset of the requested `permissions` that the caller has on `resource`.
 
             [POST v1/{+resource}:testIamPermissions]
 
@@ -2343,7 +2343,7 @@ module Projects : sig
             body:crypto_key_version ->
             unit ->
             crypto_key_version Google_api.Call.t
-          (** Create a new CryptoKeyVersion in a CryptoKey. The server will assign the next sequential id. If unset, state will be set to ENABLED.
+          (** Create a new CryptoKeyVersion in a CryptoKey. The server will assign the next sequential id. If unset, state will be set to ENABLED. # IAM Permissions Authorization requires the following IAM permission on the specified resource `parent`: - `cloudkms.cryptoKeyVersions.create` Some key configurations require the following additional permissions: - `cloudkms.ekmConnections.use` on the `EkmConnection` specified in ekm_connection_backend_override when set - `cloudkms.cryptoKeyVersions.manageRawPKCS1Keys` on `parent` when the parent key's algorithm is `RSA_SIGN_RAW_PKCS1_2048`, `RSA_SIGN_RAW_PKCS1_3072`, or `RSA_SIGN_RAW_PKCS1_4096` - `cloudkms.cryptoKeyVersions.manageRawAesCbcKeys` on `parent` when the parent key's algorithm is `AES_128_CBC` or `AES_256_CBC` - `cloudkms.cryptoKeyVersions.manageRawAesCtrKeys` on `parent` when the parent key's algorithm is `AES_128_CTR` or `AES_256_CTR`
 
               [POST v1/{+parent}/cryptoKeyVersions]
 
@@ -2386,7 +2386,7 @@ module Projects : sig
             ?wrapping_key:string ->
             unit ->
             export_trusted_key_wrapped_crypto_key_version_response Google_api.Call.t
-          (** Exports a CryptoKeyVersion with a trusted key. The CryptoKeyVersion must have trusted_wrapping_enabled set to true. The CryptoKeyVersion of the \[wrapping_key\] must have the AES_WRAPPING purpose. The \[wrapping_key\] must have the AES_256_KWP algorithm.
+          (** Exports a CryptoKeyVersion with a trusted key. The CryptoKeyVersion must have trusted_wrapping_enabled set to true. The CryptoKeyVersion of the \[wrapping_key\] must have the AES_WRAPPING purpose. The \[wrapping_key\] must have the AES_256_KWP algorithm. # IAM Permissions Authorization requires the following IAM permissions: - `cloudkms.cryptoKeyVersions.get` on `name` - `cloudkms.cryptoKeyVersions.trustedImportExport` on `wrapping_key`
 
               [GET v1/{+name}:exportTrustedKeyWrappedCryptoKeyVersion]
 
@@ -2420,7 +2420,7 @@ module Projects : sig
             body:import_crypto_key_version_request ->
             unit ->
             crypto_key_version Google_api.Call.t
-          (** Import wrapped key material into a CryptoKeyVersion. All requests must specify a CryptoKey. If a CryptoKeyVersion is additionally specified in the request, key material will be reimported into that version. Otherwise, a new version will be created, and will be assigned the next sequential id within the CryptoKey.
+          (** Import wrapped key material into a CryptoKeyVersion. All requests must specify a CryptoKey. If a CryptoKeyVersion is additionally specified in the request, key material will be reimported into that version. Otherwise, a new version will be created, and will be assigned the next sequential id within the CryptoKey. # IAM Permissions Authorization requires the following IAM permissions: - `cloudkms.cryptoKeyVersions.create` on `parent` when creating a new CryptoKeyVersion (when `crypto_key_version` is not specified), or `cloudkms.cryptoKeyVersions.update` on `crypto_key_version` when reimporting into an existing version - `cloudkms.importJobs.useToImport` on `import_job` Some key configurations require the following additional permissions: - `cloudkms.cryptoKeyVersions.manageRawPKCS1Keys` on `parent` when `algorithm` is `RSA_SIGN_RAW_PKCS1_2048`, `RSA_SIGN_RAW_PKCS1_3072`, or `RSA_SIGN_RAW_PKCS1_4096` - `cloudkms.cryptoKeyVersions.manageRawAesCbcKeys` on `parent` when `algorithm` is `AES_128_CBC` or `AES_256_CBC` - `cloudkms.cryptoKeyVersions.manageRawAesCtrKeys` on `parent` when `algorithm` is `AES_128_CTR` or `AES_256_CTR`
 
               [POST v1/{+parent}/cryptoKeyVersions:import]
 
@@ -2431,7 +2431,7 @@ module Projects : sig
             body:import_trusted_key_wrapped_crypto_key_version_request ->
             unit ->
             crypto_key_version Google_api.Call.t
-          (** Import wrapped key material into a CryptoKeyVersion with a trusted key. All requests must specify a CryptoKey. If a CryptoKeyVersion is additionally specified in the request, key material will be reimported into that version. Otherwise, a new version will be created, and will be assigned the next sequential id within the CryptoKey. The CryptoKeyVersion will have trusted_wrapping_enabled set to true.
+          (** Import wrapped key material into a CryptoKeyVersion with a trusted key. All requests must specify a CryptoKey. If a CryptoKeyVersion is additionally specified in the request, key material will be reimported into that version. Otherwise, a new version will be created, and will be assigned the next sequential id within the CryptoKey. The CryptoKeyVersion will have trusted_wrapping_enabled set to true. # IAM Permissions Authorization requires the following IAM permissions: - `cloudkms.cryptoKeyVersions.create` on `parent` when creating a new CryptoKeyVersion (when `crypto_key_version` is not specified), or `cloudkms.cryptoKeyVersions.update` on `crypto_key_version` when reimporting into an existing version - `cloudkms.cryptoKeyVersions.trustedImportExport` on `importing_key`
 
               [POST v1/{+parent}/cryptoKeyVersions:importTrustedKeyWrappedCryptoKeyVersion]
 
@@ -2485,11 +2485,11 @@ module Projects : sig
             ?update_mask:string ->
             unit ->
             crypto_key_version Google_api.Call.t
-          (** Update a CryptoKeyVersion's metadata. state may be changed between ENABLED and DISABLED using this method. See DestroyCryptoKeyVersion and RestoreCryptoKeyVersion to move between other states.
+          (** Update a CryptoKeyVersion's metadata. state may be changed between ENABLED and DISABLED using this method. See DestroyCryptoKeyVersion and RestoreCryptoKeyVersion to move between other states. # IAM Permissions Authorization requires the following IAM permission on the specified resource `crypto_key_version.name`: - `cloudkms.cryptoKeyVersions.update` In addition, when changing the `EkmConnection` associated with an `EXTERNAL_VPC` key version (for example, when updating ekm_connection_backend_override or changing protection_level from `EXTERNAL` to `EXTERNAL_VPC`), authorization requires the following IAM permission on the target `EkmConnection`: - `cloudkms.ekmConnections.use`
 
               [PATCH v1/{+name}]
 
-              - [name]: Output only. The resource name for this CryptoKeyVersion in the format `projects/*/locations/*/keyRings/*/cryptoKeys/*/cryptoKeyVersions/*`.
+              - [name]: Identifier. The resource name for this CryptoKeyVersion in the format `projects/*/locations/*/keyRings/*/cryptoKeys/*/cryptoKeyVersions/*`.
               - [update_mask]: Required. List of fields to be updated in this request. *)
 
           val raw_decrypt :
@@ -2534,7 +2534,7 @@ module Projects : sig
           ?import_job_id:string ->
           unit ->
           import_job Google_api.Call.t
-        (** Create a new ImportJob within a KeyRing. ImportJob.import_method is required.
+        (** Create a new ImportJob within a KeyRing. ImportJob.import_method is required. # IAM Permissions Authorization requires the following IAM permission on the specified resource `parent`: - `cloudkms.importJobs.create` In addition, when protection_level is `HSM_SINGLE_TENANT`, authorization requires the following IAM permission on the `SingleTenantHsmInstance` specified in crypto_key_backend: - `cloudkms.singleTenantHsmInstances.use`
 
             [POST v1/{+parent}/importJobs]
 
@@ -2558,7 +2558,7 @@ module Projects : sig
           ?options_requested_policy_version:int ->
           unit ->
           policy Google_api.Call.t
-        (** Gets the access control policy for a resource. Returns an empty policy if the resource exists and does not have a policy set.
+        (** Gets the access control policy for a resource. Returns an empty policy if the resource exists and does not have a policy set. # IAM Permissions Authorization requires the following IAM permission on the specified `resource`, depending on the resource type: - `cloudkms.keyRings.getIamPolicy` (for a `KeyRing`) - `cloudkms.cryptoKeys.getIamPolicy` (for a `CryptoKey`) - `cloudkms.importJobs.getIamPolicy` (for an `ImportJob`) - `cloudkms.ekmConfigs.getIamPolicy` (for an `EkmConfig`) - `cloudkms.ekmConnections.getIamPolicy` (for an `EkmConnection`)
 
             [GET v1/{+resource}:getIamPolicy]
 
@@ -2588,7 +2588,7 @@ module Projects : sig
           body:set_iam_policy_request ->
           unit ->
           policy Google_api.Call.t
-        (** Sets the access control policy on the specified resource. Replaces any existing policy. Can return `NOT_FOUND`, `INVALID_ARGUMENT`, and `PERMISSION_DENIED` errors.
+        (** Sets the access control policy on the specified resource. Replaces any existing policy. Can return `NOT_FOUND`, `INVALID_ARGUMENT`, and `PERMISSION_DENIED` errors. # IAM Permissions Authorization requires the following IAM permission on the specified `resource`, depending on the resource type: - `cloudkms.keyRings.setIamPolicy` (for a `KeyRing`) - `cloudkms.cryptoKeys.setIamPolicy` (for a `CryptoKey`) - `cloudkms.importJobs.setIamPolicy` (for an `ImportJob`) - `cloudkms.ekmConfigs.setIamPolicy` (for an `EkmConfig`) - `cloudkms.ekmConnections.setIamPolicy` (for an `EkmConnection`)
 
             [POST v1/{+resource}:setIamPolicy]
 
@@ -2599,7 +2599,7 @@ module Projects : sig
           body:test_iam_permissions_request ->
           unit ->
           test_iam_permissions_response Google_api.Call.t
-        (** Returns permissions that a caller has on the specified resource. If the resource does not exist, this will return an empty set of permissions, not a `NOT_FOUND` error. Note: This operation is designed to be used for building permission-aware UIs and command-line tools, not for authorization checking. This operation may 'fail open' without warning.
+        (** Returns permissions that a caller has on the specified resource. If the resource does not exist, this will return an empty set of permissions, not a `NOT_FOUND` error. Note: This operation is designed to be used for building permission-aware UIs and command-line tools, not for authorization checking. This operation may 'fail open' without warning. # IAM Permissions Calling this method does not require any IAM permissions on `resource`. The response returns the subset of the requested `permissions` that the caller has on `resource`.
 
             [POST v1/{+resource}:testIamPermissions]
 

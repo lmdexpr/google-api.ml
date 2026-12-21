@@ -1,6 +1,6 @@
-(* Generated from the Discovery document of bigquery v2 (revision 20261130). Do not edit. *)
+(* Generated from the Discovery document of bigquery v2 (revision 20261203). Do not edit. *)
 
-(** BigQuery API (bigquery v2, revision 20261130).
+(** BigQuery API (bigquery v2, revision 20261203).
 
     A data platform for customers to create, manage, share and query data.
 

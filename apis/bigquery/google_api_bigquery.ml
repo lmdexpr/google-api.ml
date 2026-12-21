@@ -1,4 +1,4 @@
-(* Generated from the Discovery document of bigquery v2 (revision 20261130). Do not edit. *)
+(* Generated from the Discovery document of bigquery v2 (revision 20261203). Do not edit. *)
 
 [@@@alert "-internal"]
 

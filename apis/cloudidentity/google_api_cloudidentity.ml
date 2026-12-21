@@ -1,4 +1,4 @@
-(* Generated from the Discovery document of cloudidentity v1 (revision 20261207). Do not edit. *)
+(* Generated from the Discovery document of cloudidentity v1 (revision 20261216). Do not edit. *)
 
 [@@@alert "-internal"]
 
@@ -284,6 +284,8 @@ and google_apps_cloudidentity_devices_v1_lookup_self_device_users_response = {
 }
 
 and google_apps_cloudidentity_devices_v1_signout_device_user_metadata = Yojson.Safe.t
+
+and google_apps_cloudidentity_devices_v1_signout_device_user_response = Yojson.Safe.t
 
 and google_apps_cloudidentity_devices_v1_update_client_state_metadata = Yojson.Safe.t
 
@@ -1405,6 +1407,12 @@ and google_apps_cloudidentity_devices_v1_signout_device_user_metadata_of_yojson 
   Fun.id json
 
 and yojson_of_google_apps_cloudidentity_devices_v1_signout_device_user_metadata (value : google_apps_cloudidentity_devices_v1_signout_device_user_metadata) : Yojson.Safe.t = Fun.id value
+
+and google_apps_cloudidentity_devices_v1_signout_device_user_response_of_yojson json : google_apps_cloudidentity_devices_v1_signout_device_user_response =
+  let open Yojson.Safe.Util in
+  Fun.id json
+
+and yojson_of_google_apps_cloudidentity_devices_v1_signout_device_user_response (value : google_apps_cloudidentity_devices_v1_signout_device_user_response) : Yojson.Safe.t = Fun.id value
 
 and google_apps_cloudidentity_devices_v1_update_client_state_metadata_of_yojson json : google_apps_cloudidentity_devices_v1_update_client_state_metadata =
   let open Yojson.Safe.Util in
@@ -3234,7 +3242,7 @@ module Policies = struct
         (Uri.of_string (base_url ^ "v1/" ^ Uri.pct_encode ~component:(`Custom (`Path, "/", "")) name))
       (Google_api_runtime.Call.json policy_of_yojson)
 
-  let list ?filter ?page_size ?page_token () =
+  let list ?filter ?page_size ?page_token ?return_accessible_resources () =
     Google_api_runtime.Call.make ~meth:`GET
       ~uri:
         (Uri.add_query_params
@@ -3244,6 +3252,7 @@ module Policies = struct
                 Google_api_runtime.Query.optional "filter" Fun.id filter;
                 Google_api_runtime.Query.optional "pageSize" string_of_int page_size;
                 Google_api_runtime.Query.optional "pageToken" Fun.id page_token;
+                Google_api_runtime.Query.optional "returnAccessibleResources" string_of_bool return_accessible_resources;
               ]))
       (Google_api_runtime.Call.json list_policies_response_of_yojson)
 

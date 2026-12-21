@@ -1,6 +1,6 @@
-(* Generated from the Discovery document of run v2 (revision 20261204). Do not edit. *)
+(* Generated from the Discovery document of run v2 (revision 20261211). Do not edit. *)
 
-(** Cloud Run Admin API (run v2, revision 20261204).
+(** Cloud Run Admin API (run v2, revision 20261211).
 
     Deploy and manage user provided container images that scale automatically based on incoming requests. The Cloud Run Admin API v1 follows the Knative Serving API specification, while v2 is aligned with Google Cloud AIP-based API standards, as described in https://google.aip.dev/.
 

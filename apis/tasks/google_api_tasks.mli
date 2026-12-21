@@ -1,6 +1,6 @@
-(* Generated from the Discovery document of tasks v1 (revision 20261208). Do not edit. *)
+(* Generated from the Discovery document of tasks v1 (revision 20261215). Do not edit. *)
 
-(** Google Tasks API (tasks v1, revision 20261208).
+(** Google Tasks API (tasks v1, revision 20261215).
 
     The Google Tasks API lets you manage your tasks and task lists.
 
@@ -12,6 +12,18 @@ type assignment_info = {
   link_to_task : string option;  (** Output only. An absolute link to the original task in the surface of assignment (Docs, Chat spaces, etc.). *)
   space_info : space_info option;  (** Output only. Information about the Chat Space where this task originates from. This field is read-only. *)
   surface_type : [ `Context_type_unspecified | `Gmail | `Document | `Space | `Unrecognized of string ] option;  (** Output only. The type of surface this assigned task originates from. Currently limited to DOCUMENT or SPACE. *)
+}
+
+(** Represents a whole or partial calendar date, such as a birthday. The time of day and time zone are either specified elsewhere or are insignificant. The date is relative to the Gregorian Calendar. This can represent one of the following: * A full date, with non-zero year, month, and day values. * A month and day, with a zero year (for example, an anniversary). * A year on its own, with a zero month and a zero day. * A year and month, with a zero day (for example, a credit card expiration date). Related types: * google.type.TimeOfDay * google.type.DateTime * google.protobuf.Timestamp *)
+and date = {
+  day : int option;  (** Day of a month. Must be from 1 to 31 and valid for the year and month, or 0 to specify a year by itself or a year and month where the day isn't significant. *)
+  month : int option;  (** Month of a year. Must be from 1 to 12, or 0 to specify a year without a month and day. *)
+  year : int option;  (** Year of the date. Must be from 1 to 9999, or 0 to specify a date without a year. *)
+}
+
+(** Deadline information for a task. *)
+and deadline = {
+  date : date option;  (** Optional. The deadline date: a calendar date without a time zone. *)
 }
 
 (** Information about the Drive resource where a task was assigned from (the document, sheet, etc.). *)
@@ -34,20 +46,21 @@ and task_links_item = {
 (** A task in a task list. *)
 and task = {
   assignment_info : assignment_info option;  (** Output only. Context information for assigned tasks. A task can be assigned to a user, currently possible from surfaces like Docs and Chat Spaces. This field is populated for tasks assigned to the current user and identifies where the task was assigned from. This field is read-only. *)
-  completed : string option;  (** Completion date of the task (as a RFC 3339 timestamp). This field is omitted if the task has not been completed. *)
-  deleted : bool option;  (** Flag indicating whether the task has been deleted. For assigned tasks this field is read-only. They can only be deleted by calling tasks.delete, in which case both the assigned task and the original task (in Docs or Chat Spaces) are deleted. To delete the assigned task only, navigate to the assignment surface and unassign the task from there. The default is False. *)
-  due : string option;  (** Scheduled date for the task (as an RFC 3339 timestamp). Optional. This represents the day that the task should be done, or that the task is visible on the calendar grid. It doesn't represent the deadline of the task. Only date information is recorded; the time portion of the timestamp is discarded when setting this field. It isn't possible to read or write the time that a task is scheduled for using the API. *)
+  completed : string option;  (** Optional. Completion date of the task (as a RFC 3339 timestamp). This field is omitted if the task has not been completed. *)
+  deadline : deadline option;  (** Optional. The date by which the task should be completed. Not permitted to be set on recurring tasks. In `tasks.update`, omitting `deadline` leaves an existing deadline unchanged; to clear it, pass an empty `deadline` object (`\{\}`). Clearing or omitting it never fails. *)
+  deleted : bool option;  (** Optional. Flag indicating whether the task has been deleted. For assigned tasks this field is read-only. They can only be deleted by calling tasks.delete, in which case both the assigned task and the original task (in Docs or Chat Spaces) are deleted. To delete the assigned task only, navigate to the assignment surface and unassign the task from there. The default is False. *)
+  due : string option;  (** Optional. Scheduled date for the task (as an RFC 3339 timestamp). This represents the day that the task should be done, or that the task is visible on the calendar grid. It doesn't represent the deadline of the task; use `deadline` for that. Only date information is recorded; the time portion of the timestamp is discarded when setting this field. It isn't possible to read or write the time that a task is scheduled for using the API. *)
   etag : string option;  (** ETag of the resource. *)
   hidden : bool option;  (** Flag indicating whether the task is hidden. This is the case if the task had been marked completed when the task list was last cleared. The default is False. This field is read-only. *)
   id : string option;  (** Task identifier. *)
   kind : string option;  (** Output only. Type of the resource. This is always 'tasks#task'. *)
   links : task_links_item list option;  (** Output only. Collection of links. This collection is read-only. *)
-  notes : string option;  (** Notes describing the task. Tasks assigned from Google Docs cannot have notes. Optional. Maximum length allowed: 8192 characters. *)
+  notes : string option;  (** Optional. Notes describing the task. Tasks assigned from Google Docs cannot have notes. Maximum length allowed: 8192 characters. *)
   parent : string option;  (** Output only. Parent task identifier. This field is omitted if it is a top-level task. Use the 'move' method to move the task under a different parent or to the top level. A parent task can never be an assigned task (from Chat Spaces, Docs). This field is read-only. *)
   position : string option;  (** Output only. String indicating the position of the task among its sibling tasks under the same parent task or at the top level. If this string is greater than another task's corresponding position string according to lexicographical ordering, the task is positioned after the other task under the same parent task (or at the top level). Use the 'move' method to move the task to another position. *)
   self_link : string option;  (** Output only. URL pointing to this task. Used to retrieve, update, or delete this task. *)
-  status : string option;  (** Status of the task. This is either 'needsAction' or 'completed'. *)
-  title : string option;  (** Title of the task. Maximum length allowed: 1024 characters. *)
+  status : string option;  (** Optional. Status of the task. This is either 'needsAction' or 'completed'. *)
+  title : string option;  (** Optional. Title of the task. Maximum length allowed: 1024 characters. *)
   updated : string option;  (** Output only. Last modification time of the task (as a RFC 3339 timestamp). *)
   web_view_link : string option;  (** Output only. An absolute link to the task in the Google Tasks Web UI. *)
 }
@@ -58,7 +71,7 @@ and task_list = {
   id : string option;  (** Task list identifier. In requests, the authenticated user's default task list can also be referred to as '\@default'. *)
   kind : string option;  (** Output only. Type of the resource. This is always 'tasks#taskList'. *)
   self_link : string option;  (** Output only. URL pointing to this task list. Used to retrieve, update, or delete this task list. *)
-  title : string option;  (** Title of the task list. Maximum length allowed: 1024 characters. *)
+  title : string option;  (** Optional. Title of the task list. Maximum length allowed: 1024 characters. *)
   updated : string option;  (** Output only. Last modification time of the task list (as a RFC 3339 timestamp). *)
 }
 
@@ -88,6 +101,24 @@ val make_assignment_info :
   ?surface_type:[ `Context_type_unspecified | `Gmail | `Document | `Space | `Unrecognized of string ] ->
   unit ->
   assignment_info
+
+val date_of_yojson : Yojson.Safe.t -> date
+val yojson_of_date : date -> Yojson.Safe.t
+
+val make_date :
+  ?day:int ->
+  ?month:int ->
+  ?year:int ->
+  unit ->
+  date
+
+val deadline_of_yojson : Yojson.Safe.t -> deadline
+val yojson_of_deadline : deadline -> Yojson.Safe.t
+
+val make_deadline :
+  ?date:date ->
+  unit ->
+  deadline
 
 val drive_resource_info_of_yojson : Yojson.Safe.t -> drive_resource_info
 val yojson_of_drive_resource_info : drive_resource_info -> Yojson.Safe.t
@@ -122,6 +153,7 @@ val yojson_of_task : task -> Yojson.Safe.t
 val make_task :
   ?assignment_info:assignment_info ->
   ?completed:string ->
+  ?deadline:deadline ->
   ?deleted:bool ->
   ?due:string ->
   ?etag:string ->
