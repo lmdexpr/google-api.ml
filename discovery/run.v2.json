@@ -2669,7 +2669,7 @@
       }
     }
   },
-  "revision": "20261204",
+  "revision": "20261211",
   "rootUrl": "https://run.googleapis.com/",
   "schemas": {
     "GoogleCloudRunV2AmbientNetworking": {

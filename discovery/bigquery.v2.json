@@ -2399,7 +2399,7 @@
       }
     }
   },
-  "revision": "20261130",
+  "revision": "20261203",
   "rootUrl": "https://bigquery.googleapis.com/",
   "schemas": {
     "AggregateClassificationMetrics": {

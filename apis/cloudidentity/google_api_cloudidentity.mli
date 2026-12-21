@@ -1,6 +1,6 @@
-(* Generated from the Discovery document of cloudidentity v1 (revision 20261207). Do not edit. *)
+(* Generated from the Discovery document of cloudidentity v1 (revision 20261216). Do not edit. *)
 
-(** Cloud Identity API (cloudidentity v1, revision 20261207).
+(** Cloud Identity API (cloudidentity v1, revision 20261216).
 
     API for provisioning and managing identity resources.
 
@@ -344,6 +344,9 @@ and google_apps_cloudidentity_devices_v1_lookup_self_device_users_response = {
 
 (** Metadata for SignoutDeviceUser LRO. *)
 and google_apps_cloudidentity_devices_v1_signout_device_user_metadata = Yojson.Safe.t
+
+(** Response message for signing out of the device. *)
+and google_apps_cloudidentity_devices_v1_signout_device_user_response = Yojson.Safe.t
 
 (** Metadata for UpdateClientState LRO. *)
 and google_apps_cloudidentity_devices_v1_update_client_state_metadata = Yojson.Safe.t
@@ -1190,6 +1193,9 @@ val make_google_apps_cloudidentity_devices_v1_lookup_self_device_users_response 
 
 val google_apps_cloudidentity_devices_v1_signout_device_user_metadata_of_yojson : Yojson.Safe.t -> google_apps_cloudidentity_devices_v1_signout_device_user_metadata
 val yojson_of_google_apps_cloudidentity_devices_v1_signout_device_user_metadata : google_apps_cloudidentity_devices_v1_signout_device_user_metadata -> Yojson.Safe.t
+
+val google_apps_cloudidentity_devices_v1_signout_device_user_response_of_yojson : Yojson.Safe.t -> google_apps_cloudidentity_devices_v1_signout_device_user_response
+val yojson_of_google_apps_cloudidentity_devices_v1_signout_device_user_response : google_apps_cloudidentity_devices_v1_signout_device_user_response -> Yojson.Safe.t
 
 val google_apps_cloudidentity_devices_v1_update_client_state_metadata_of_yojson : Yojson.Safe.t -> google_apps_cloudidentity_devices_v1_update_client_state_metadata
 val yojson_of_google_apps_cloudidentity_devices_v1_update_client_state_metadata : google_apps_cloudidentity_devices_v1_update_client_state_metadata -> Yojson.Safe.t
@@ -2627,6 +2633,7 @@ module Policies : sig
     ?filter:string ->
     ?page_size:int ->
     ?page_token:string ->
+    ?return_accessible_resources:bool ->
     unit ->
     list_policies_response Google_api.Call.t
   (** List policies.
@@ -2635,7 +2642,8 @@ module Policies : sig
 
       - [filter]: Optional. A CEL expression for filtering the results. Policies can be filtered using the expression in the following ways: - Filter by application: `setting.type.matches('^settings/gmail\\\\..*$')` - Filter by setting type: `setting.type.matches('^.*\\\\.service_status$')` - Filter by customer: `customer == 'customers/\{customer\}'` Where `customer` is the `id` from the \[Admin SDK `Customer` resource\](https://developers.google.com/admin-sdk/directory/reference/rest/v1/customers). You may use `customers/my_customer` to specify your own organization. When no `customer` is mentioned it will be default to `customers/my_customer`. You may only filter on policies for a single customer at a time. The above clauses can be combined together in a single filter expression with the `&&` and `||` operators, like in the following example: `customer == 'customers/my_customer' && ( setting.type.matches('^settings/gmail\\\\..*$') || setting.type.matches('^.*\\\\.service_status$') )`.
       - [page_size]: Optional. The maximum number of results to return. The service can return fewer than this number. If omitted or set to `0`, the default is `50` results per page. The maximum allowed value is `100`. `page_size` values greater than `100` default to `100`.
-      - [page_token]: Optional. The pagination token received from a prior call to PoliciesService.ListPolicies to retrieve the next page of results. When paginating, all other parameters provided to `ListPoliciesRequest` must match the call that provided the page token. *)
+      - [page_token]: Optional. The pagination token received from a prior call to PoliciesService.ListPolicies to retrieve the next page of results. When paginating, all other parameters provided to `ListPoliciesRequest` must match the call that provided the page token.
+      - [return_accessible_resources]: Optional. Whether to return only the policies that the caller has access to. If `true`, the response contains only those policies, which can be all or a subset of the customer's policies. If `false`, the request fails with a `PERMISSION_DENIED` error when the caller doesn't have access to all of the requested policies. Default: `false`. *)
 
   val patch :
     name:string ->

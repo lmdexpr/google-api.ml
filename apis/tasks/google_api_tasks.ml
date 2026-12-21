@@ -1,4 +1,4 @@
-(* Generated from the Discovery document of tasks v1 (revision 20261208). Do not edit. *)
+(* Generated from the Discovery document of tasks v1 (revision 20261215). Do not edit. *)
 
 [@@@alert "-internal"]
 
@@ -7,6 +7,16 @@ type assignment_info = {
   link_to_task : string option;
   space_info : space_info option;
   surface_type : [ `Context_type_unspecified | `Gmail | `Document | `Space | `Unrecognized of string ] option;
+}
+
+and date = {
+  day : int option;
+  month : int option;
+  year : int option;
+}
+
+and deadline = {
+  date : date option;
 }
 
 and drive_resource_info = {
@@ -27,6 +37,7 @@ and task_links_item = {
 and task = {
   assignment_info : assignment_info option;
   completed : string option;
+  deadline : deadline option;
   deleted : bool option;
   due : string option;
   etag : string option;
@@ -86,6 +97,36 @@ and yojson_of_assignment_info (value : assignment_info) : Yojson.Safe.t =
          Option.map (fun field -> ("surfaceType", (fun value -> `String ((function `Context_type_unspecified -> "CONTEXT_TYPE_UNSPECIFIED" | `Gmail -> "GMAIL" | `Document -> "DOCUMENT" | `Space -> "SPACE" | `Unrecognized value -> value) value)) field)) value.surface_type;
        ])
 
+and date_of_yojson json : date =
+  let open Yojson.Safe.Util in
+  {
+    day = member "day" json |> to_option to_int;
+    month = member "month" json |> to_option to_int;
+    year = member "year" json |> to_option to_int;
+  }
+
+and yojson_of_date (value : date) : Yojson.Safe.t =
+  `Assoc
+    (List.filter_map Fun.id
+       [
+         Option.map (fun field -> ("day", (fun value -> `Int value) field)) value.day;
+         Option.map (fun field -> ("month", (fun value -> `Int value) field)) value.month;
+         Option.map (fun field -> ("year", (fun value -> `Int value) field)) value.year;
+       ])
+
+and deadline_of_yojson json : deadline =
+  let open Yojson.Safe.Util in
+  {
+    date = member "date" json |> to_option date_of_yojson;
+  }
+
+and yojson_of_deadline (value : deadline) : Yojson.Safe.t =
+  `Assoc
+    (List.filter_map Fun.id
+       [
+         Option.map (fun field -> ("date", yojson_of_date field)) value.date;
+       ])
+
 and drive_resource_info_of_yojson json : drive_resource_info =
   let open Yojson.Safe.Util in
   {
@@ -136,6 +177,7 @@ and task_of_yojson json : task =
   {
     assignment_info = member "assignmentInfo" json |> to_option assignment_info_of_yojson;
     completed = member "completed" json |> to_option to_string;
+    deadline = member "deadline" json |> to_option deadline_of_yojson;
     deleted = member "deleted" json |> to_option to_bool;
     due = member "due" json |> to_option to_string;
     etag = member "etag" json |> to_option to_string;
@@ -159,6 +201,7 @@ and yojson_of_task (value : task) : Yojson.Safe.t =
        [
          Option.map (fun field -> ("assignmentInfo", yojson_of_assignment_info field)) value.assignment_info;
          Option.map (fun field -> ("completed", (fun value -> `String value) field)) value.completed;
+         Option.map (fun field -> ("deadline", yojson_of_deadline field)) value.deadline;
          Option.map (fun field -> ("deleted", (fun value -> `Bool value) field)) value.deleted;
          Option.map (fun field -> ("due", (fun value -> `String value) field)) value.due;
          Option.map (fun field -> ("etag", (fun value -> `String value) field)) value.etag;
@@ -239,13 +282,17 @@ and yojson_of_tasks (value : tasks) : Yojson.Safe.t =
 
 let make_assignment_info ?drive_resource_info ?link_to_task ?space_info ?surface_type () : assignment_info = { drive_resource_info; link_to_task; space_info; surface_type }
 
+let make_date ?day ?month ?year () : date = { day; month; year }
+
+let make_deadline ?date () : deadline = { date }
+
 let make_drive_resource_info ?drive_file_id ?resource_key () : drive_resource_info = { drive_file_id; resource_key }
 
 let make_space_info ?space () : space_info = { space }
 
 let make_task_links_item ?description ?link ?type_ () : task_links_item = { description; link; type_ }
 
-let make_task ?assignment_info ?completed ?deleted ?due ?etag ?hidden ?id ?kind ?links ?notes ?parent ?position ?self_link ?status ?title ?updated ?web_view_link () : task = { assignment_info; completed; deleted; due; etag; hidden; id; kind; links; notes; parent; position; self_link; status; title; updated; web_view_link }
+let make_task ?assignment_info ?completed ?deadline ?deleted ?due ?etag ?hidden ?id ?kind ?links ?notes ?parent ?position ?self_link ?status ?title ?updated ?web_view_link () : task = { assignment_info; completed; deadline; deleted; due; etag; hidden; id; kind; links; notes; parent; position; self_link; status; title; updated; web_view_link }
 
 let make_task_list ?etag ?id ?kind ?self_link ?title ?updated () : task_list = { etag; id; kind; self_link; title; updated }
 

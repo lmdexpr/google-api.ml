@@ -1978,7 +1978,7 @@
       }
     }
   },
-  "revision": "20261209",
+  "revision": "20261216",
   "rootUrl": "https://www.googleapis.com/",
   "schemas": {
     "Acl": {
